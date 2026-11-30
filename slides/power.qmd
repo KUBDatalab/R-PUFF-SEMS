@@ -215,7 +215,7 @@ Eksempelvis: Vi ønsker et signifikansniveau på 5% og en power på 80%. Vi øns
 ::::
 :::: {.fragment}
 Det handler typisk om beregning af stikprøvestørrelser.  
-Hvor mange patienter skal vi have med i vores forsøg for at vi kan forvente at se en effekt af ene bestemt størrelse? 
+Hvor mange patienter skal vi have med i vores forsøg for at vi kan forvente at se en effekt af en bestemt størrelse? 
 ::::
 :::: {.fragment}
 Eller beregning af effektstørrelser.  

@@ -470,15 +470,15 @@ S(t) &amp;= \exp\left(-\int_0^t h(u)\,du\right) \\
 <p><code>Surv(time, status == 2)</code> laver et “survival objekt”. Det formatterer data, så funktionen <code>Surv</code> kan forstå dem.</p>
 <p>Det er almindeligt at vi blot skriver det sådan. Fuldt udfoldet med argumentnavne bliver det:</p>
 <p><code>Surv(time = time, event = status == 2)</code></p>
-<p>Det ser således ud:</p>
+<p>Resultatet ser således ud:</p>
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>[1]  306   455  1010+  210   883  1022+</code></pre>
 </div>
 </div>
-<p>Patient 1 har hændelse efter 306 dage, patient 2 efter 455 dage, patient 3 er højrecensureret efter 1010, og var stadig i live.</p>
+<p>Patient 1 har hændelse efter 306 dage, patient 2 efter 455 dage, patient 3 er højrecensureret (+) efter 1010, og var stadig i live.</p>
 <p><code>survfit(Surv(time, status == 2)~1, data = lung)</code> fitter det survival objekt Surv leverer.</p>
-<p>Vi siger “som funktion af 1” med <code>~1</code>: Dvs alle observationer medtages, der opdeles ikke efter noget. Vi skal specificere hvilket data vi arbejder på, med <code>data = lung</code>. Resultatet gemmer vi i objektet <code>fit</code></p>
+<p>Vi siger “som funktion af 1” med <code>~1</code>: Dvs alle observationer medtages, der opdeles ikke efter noget. Vi skal specificere hvilke data vi arbejder på, med <code>data = lung</code>. Resultatet gemmer vi i objektet <code>fit</code></p>
 <p>Endelig plotter vi med <code>plot(fit, mark.time = TRUE)</code></p>
 <p><code>mark.time = TRUE</code> specificerer at vi også plotter hvornår der er censureringshændelser. De vises ved lodrette streger i plottet.</p>
 </div>
@@ -684,7 +684,7 @@ sex=2  90       53     73.4      5.68      10.3
 <li class="fragment">Hazard var den risiko en gruppe under risiko havde for at opleve hændelsen.</li>
 <li class="fragment">I følge jeres undervisning:
 <ul>
-<li class="fragment">Den øjeblikkelige event-rate omkrint tid t blandt dem, der stadig er event-frie lige før t.</li>
+<li class="fragment">Den øjeblikkelige event-rate omkring tiden t blandt de, der stadig er event-frie lige før t.</li>
 </ul></li>
 <li class="fragment">Det er altid til et bestemt punkt. Og vi har mere end en gruppe.</li>
 <li class="fragment">Fænomenet proportional hazard udtrykker at der er en proportionalitet mellem to hazard kurver, to grupper.</li>
@@ -940,24 +940,24 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
 </div>
 <div class="cell">
 <div class="cell-output-display">
-<div id="jhnqjuoybk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="hbwychguqz" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-#jhnqjuoybk table {
+#hbwychguqz table {
   font-family: 'Courier Prime', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#jhnqjuoybk thead, #jhnqjuoybk tbody, #jhnqjuoybk tfoot, #jhnqjuoybk tr, #jhnqjuoybk td, #jhnqjuoybk th {
+#hbwychguqz thead, #hbwychguqz tbody, #hbwychguqz tfoot, #hbwychguqz tr, #hbwychguqz td, #hbwychguqz th {
   border-style: none;
 }
 
-#jhnqjuoybk p {
+#hbwychguqz p {
   margin: 0;
   padding: 0;
 }
 
-#jhnqjuoybk .gt_table {
+#hbwychguqz .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -983,12 +983,12 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_caption {
+#hbwychguqz .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#jhnqjuoybk .gt_title {
+#hbwychguqz .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1000,7 +1000,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-width: 0;
 }
 
-#jhnqjuoybk .gt_subtitle {
+#hbwychguqz .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1012,7 +1012,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-top-width: 0;
 }
 
-#jhnqjuoybk .gt_heading {
+#hbwychguqz .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1024,13 +1024,13 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_bottom_border {
+#hbwychguqz .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_col_headings {
+#hbwychguqz .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1045,7 +1045,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_col_heading {
+#hbwychguqz .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1065,7 +1065,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   overflow-x: hidden;
 }
 
-#jhnqjuoybk .gt_column_spanner_outer {
+#hbwychguqz .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1077,15 +1077,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 4px;
 }
 
-#jhnqjuoybk .gt_column_spanner_outer:first-child {
+#hbwychguqz .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#jhnqjuoybk .gt_column_spanner_outer:last-child {
+#hbwychguqz .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#jhnqjuoybk .gt_column_spanner {
+#hbwychguqz .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -1097,11 +1097,11 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   width: 100%;
 }
 
-#jhnqjuoybk .gt_spanner_row {
+#hbwychguqz .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#jhnqjuoybk .gt_group_heading {
+#hbwychguqz .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1127,7 +1127,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   text-align: left;
 }
 
-#jhnqjuoybk .gt_empty_group_heading {
+#hbwychguqz .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1142,15 +1142,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   vertical-align: middle;
 }
 
-#jhnqjuoybk .gt_from_md > :first-child {
+#hbwychguqz .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#jhnqjuoybk .gt_from_md > :last-child {
+#hbwychguqz .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#jhnqjuoybk .gt_row {
+#hbwychguqz .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1169,7 +1169,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   overflow-x: hidden;
 }
 
-#jhnqjuoybk .gt_stub {
+#hbwychguqz .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1182,7 +1182,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#jhnqjuoybk .gt_stub_row_group {
+#hbwychguqz .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1196,15 +1196,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   vertical-align: top;
 }
 
-#jhnqjuoybk .gt_row_group_first td {
+#hbwychguqz .gt_row_group_first td {
   border-top-width: 0px;
 }
 
-#jhnqjuoybk .gt_row_group_first th {
+#hbwychguqz .gt_row_group_first th {
   border-top-width: 0px;
 }
 
-#jhnqjuoybk .gt_summary_row {
+#hbwychguqz .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1214,16 +1214,16 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#jhnqjuoybk .gt_first_summary_row {
+#hbwychguqz .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_first_summary_row.thick {
+#hbwychguqz .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#jhnqjuoybk .gt_last_summary_row {
+#hbwychguqz .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1233,7 +1233,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_grand_summary_row {
+#hbwychguqz .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1243,7 +1243,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#jhnqjuoybk .gt_first_grand_summary_row {
+#hbwychguqz .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1253,7 +1253,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_last_grand_summary_row_top {
+#hbwychguqz .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1263,11 +1263,11 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_striped {
+#hbwychguqz .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#jhnqjuoybk .gt_table_body {
+#hbwychguqz .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1276,7 +1276,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_footnotes {
+#hbwychguqz .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1290,7 +1290,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_footnote {
+#hbwychguqz .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1299,7 +1299,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#jhnqjuoybk .gt_sourcenotes {
+#hbwychguqz .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1313,7 +1313,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#jhnqjuoybk .gt_sourcenote {
+#hbwychguqz .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1321,72 +1321,72 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#jhnqjuoybk .gt_left {
+#hbwychguqz .gt_left {
   text-align: left;
 }
 
-#jhnqjuoybk .gt_center {
+#hbwychguqz .gt_center {
   text-align: center;
 }
 
-#jhnqjuoybk .gt_right {
+#hbwychguqz .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#jhnqjuoybk .gt_font_normal {
+#hbwychguqz .gt_font_normal {
   font-weight: normal;
 }
 
-#jhnqjuoybk .gt_font_bold {
+#hbwychguqz .gt_font_bold {
   font-weight: bold;
 }
 
-#jhnqjuoybk .gt_font_italic {
+#hbwychguqz .gt_font_italic {
   font-style: italic;
 }
 
-#jhnqjuoybk .gt_super {
+#hbwychguqz .gt_super {
   font-size: 65%;
 }
 
-#jhnqjuoybk .gt_footnote_marks {
+#hbwychguqz .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#jhnqjuoybk .gt_asterisk {
+#hbwychguqz .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#jhnqjuoybk .gt_indent_1 {
+#hbwychguqz .gt_indent_1 {
   text-indent: 5px;
 }
 
-#jhnqjuoybk .gt_indent_2 {
+#hbwychguqz .gt_indent_2 {
   text-indent: 10px;
 }
 
-#jhnqjuoybk .gt_indent_3 {
+#hbwychguqz .gt_indent_3 {
   text-indent: 15px;
 }
 
-#jhnqjuoybk .gt_indent_4 {
+#hbwychguqz .gt_indent_4 {
   text-indent: 20px;
 }
 
-#jhnqjuoybk .gt_indent_5 {
+#hbwychguqz .gt_indent_5 {
   text-indent: 25px;
 }
 
-#jhnqjuoybk .katex-display {
+#hbwychguqz .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#jhnqjuoybk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#hbwychguqz div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -1469,24 +1469,24 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
 </div>
 <div class="cell">
 <div class="cell-output-display">
-<div id="yyxzypsryk" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="nrntmqkror" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-#yyxzypsryk table {
+#nrntmqkror table {
   font-family: 'Courier Prime', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#yyxzypsryk thead, #yyxzypsryk tbody, #yyxzypsryk tfoot, #yyxzypsryk tr, #yyxzypsryk td, #yyxzypsryk th {
+#nrntmqkror thead, #nrntmqkror tbody, #nrntmqkror tfoot, #nrntmqkror tr, #nrntmqkror td, #nrntmqkror th {
   border-style: none;
 }
 
-#yyxzypsryk p {
+#nrntmqkror p {
   margin: 0;
   padding: 0;
 }
 
-#yyxzypsryk .gt_table {
+#nrntmqkror .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1512,12 +1512,12 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_caption {
+#nrntmqkror .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#yyxzypsryk .gt_title {
+#nrntmqkror .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -1529,7 +1529,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-width: 0;
 }
 
-#yyxzypsryk .gt_subtitle {
+#nrntmqkror .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1541,7 +1541,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-top-width: 0;
 }
 
-#yyxzypsryk .gt_heading {
+#nrntmqkror .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1553,13 +1553,13 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_bottom_border {
+#nrntmqkror .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_col_headings {
+#nrntmqkror .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1574,7 +1574,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_col_heading {
+#nrntmqkror .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1594,7 +1594,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   overflow-x: hidden;
 }
 
-#yyxzypsryk .gt_column_spanner_outer {
+#nrntmqkror .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1606,15 +1606,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 4px;
 }
 
-#yyxzypsryk .gt_column_spanner_outer:first-child {
+#nrntmqkror .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#yyxzypsryk .gt_column_spanner_outer:last-child {
+#nrntmqkror .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#yyxzypsryk .gt_column_spanner {
+#nrntmqkror .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -1626,11 +1626,11 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   width: 100%;
 }
 
-#yyxzypsryk .gt_spanner_row {
+#nrntmqkror .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#yyxzypsryk .gt_group_heading {
+#nrntmqkror .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1656,7 +1656,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   text-align: left;
 }
 
-#yyxzypsryk .gt_empty_group_heading {
+#nrntmqkror .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1671,15 +1671,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   vertical-align: middle;
 }
 
-#yyxzypsryk .gt_from_md > :first-child {
+#nrntmqkror .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#yyxzypsryk .gt_from_md > :last-child {
+#nrntmqkror .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#yyxzypsryk .gt_row {
+#nrntmqkror .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1698,7 +1698,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   overflow-x: hidden;
 }
 
-#yyxzypsryk .gt_stub {
+#nrntmqkror .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1711,7 +1711,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#yyxzypsryk .gt_stub_row_group {
+#nrntmqkror .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1725,15 +1725,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   vertical-align: top;
 }
 
-#yyxzypsryk .gt_row_group_first td {
+#nrntmqkror .gt_row_group_first td {
   border-top-width: 0px;
 }
 
-#yyxzypsryk .gt_row_group_first th {
+#nrntmqkror .gt_row_group_first th {
   border-top-width: 0px;
 }
 
-#yyxzypsryk .gt_summary_row {
+#nrntmqkror .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1743,16 +1743,16 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#yyxzypsryk .gt_first_summary_row {
+#nrntmqkror .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_first_summary_row.thick {
+#nrntmqkror .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#yyxzypsryk .gt_last_summary_row {
+#nrntmqkror .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1762,7 +1762,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_grand_summary_row {
+#nrntmqkror .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1772,7 +1772,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#yyxzypsryk .gt_first_grand_summary_row {
+#nrntmqkror .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1782,7 +1782,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_last_grand_summary_row_top {
+#nrntmqkror .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1792,11 +1792,11 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_striped {
+#nrntmqkror .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#yyxzypsryk .gt_table_body {
+#nrntmqkror .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1805,7 +1805,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_footnotes {
+#nrntmqkror .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1819,7 +1819,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_footnote {
+#nrntmqkror .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1828,7 +1828,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#yyxzypsryk .gt_sourcenotes {
+#nrntmqkror .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1842,7 +1842,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#yyxzypsryk .gt_sourcenote {
+#nrntmqkror .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1850,72 +1850,72 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#yyxzypsryk .gt_left {
+#nrntmqkror .gt_left {
   text-align: left;
 }
 
-#yyxzypsryk .gt_center {
+#nrntmqkror .gt_center {
   text-align: center;
 }
 
-#yyxzypsryk .gt_right {
+#nrntmqkror .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#yyxzypsryk .gt_font_normal {
+#nrntmqkror .gt_font_normal {
   font-weight: normal;
 }
 
-#yyxzypsryk .gt_font_bold {
+#nrntmqkror .gt_font_bold {
   font-weight: bold;
 }
 
-#yyxzypsryk .gt_font_italic {
+#nrntmqkror .gt_font_italic {
   font-style: italic;
 }
 
-#yyxzypsryk .gt_super {
+#nrntmqkror .gt_super {
   font-size: 65%;
 }
 
-#yyxzypsryk .gt_footnote_marks {
+#nrntmqkror .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#yyxzypsryk .gt_asterisk {
+#nrntmqkror .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#yyxzypsryk .gt_indent_1 {
+#nrntmqkror .gt_indent_1 {
   text-indent: 5px;
 }
 
-#yyxzypsryk .gt_indent_2 {
+#nrntmqkror .gt_indent_2 {
   text-indent: 10px;
 }
 
-#yyxzypsryk .gt_indent_3 {
+#nrntmqkror .gt_indent_3 {
   text-indent: 15px;
 }
 
-#yyxzypsryk .gt_indent_4 {
+#nrntmqkror .gt_indent_4 {
   text-indent: 20px;
 }
 
-#yyxzypsryk .gt_indent_5 {
+#nrntmqkror .gt_indent_5 {
   text-indent: 25px;
 }
 
-#yyxzypsryk .katex-display {
+#nrntmqkror .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#yyxzypsryk div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#nrntmqkror div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>
@@ -2003,24 +2003,24 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
 <p>n= 103, number of events= 75</p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="tiggdodqmo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<div id="snhtyaoeyj" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
 <style>@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap");
-#tiggdodqmo table {
+#snhtyaoeyj table {
   font-family: 'Courier Prime', system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#tiggdodqmo thead, #tiggdodqmo tbody, #tiggdodqmo tfoot, #tiggdodqmo tr, #tiggdodqmo td, #tiggdodqmo th {
+#snhtyaoeyj thead, #snhtyaoeyj tbody, #snhtyaoeyj tfoot, #snhtyaoeyj tr, #snhtyaoeyj td, #snhtyaoeyj th {
   border-style: none;
 }
 
-#tiggdodqmo p {
+#snhtyaoeyj p {
   margin: 0;
   padding: 0;
 }
 
-#tiggdodqmo .gt_table {
+#snhtyaoeyj .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2046,12 +2046,12 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-left-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_caption {
+#snhtyaoeyj .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#tiggdodqmo .gt_title {
+#snhtyaoeyj .gt_title {
   color: #333333;
   font-size: 125%;
   font-weight: initial;
@@ -2063,7 +2063,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-width: 0;
 }
 
-#tiggdodqmo .gt_subtitle {
+#snhtyaoeyj .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2075,7 +2075,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-top-width: 0;
 }
 
-#tiggdodqmo .gt_heading {
+#snhtyaoeyj .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2087,13 +2087,13 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_bottom_border {
+#snhtyaoeyj .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_col_headings {
+#snhtyaoeyj .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2108,7 +2108,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_col_heading {
+#snhtyaoeyj .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2128,7 +2128,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   overflow-x: hidden;
 }
 
-#tiggdodqmo .gt_column_spanner_outer {
+#snhtyaoeyj .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2140,15 +2140,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 4px;
 }
 
-#tiggdodqmo .gt_column_spanner_outer:first-child {
+#snhtyaoeyj .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#tiggdodqmo .gt_column_spanner_outer:last-child {
+#snhtyaoeyj .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#tiggdodqmo .gt_column_spanner {
+#snhtyaoeyj .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -2160,11 +2160,11 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   width: 100%;
 }
 
-#tiggdodqmo .gt_spanner_row {
+#snhtyaoeyj .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#tiggdodqmo .gt_group_heading {
+#snhtyaoeyj .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2190,7 +2190,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   text-align: left;
 }
 
-#tiggdodqmo .gt_empty_group_heading {
+#snhtyaoeyj .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2205,15 +2205,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   vertical-align: middle;
 }
 
-#tiggdodqmo .gt_from_md > :first-child {
+#snhtyaoeyj .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#tiggdodqmo .gt_from_md > :last-child {
+#snhtyaoeyj .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#tiggdodqmo .gt_row {
+#snhtyaoeyj .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2232,7 +2232,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   overflow-x: hidden;
 }
 
-#tiggdodqmo .gt_stub {
+#snhtyaoeyj .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2245,7 +2245,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#tiggdodqmo .gt_stub_row_group {
+#snhtyaoeyj .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2259,15 +2259,15 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   vertical-align: top;
 }
 
-#tiggdodqmo .gt_row_group_first td {
+#snhtyaoeyj .gt_row_group_first td {
   border-top-width: 0px;
 }
 
-#tiggdodqmo .gt_row_group_first th {
+#snhtyaoeyj .gt_row_group_first th {
   border-top-width: 0px;
 }
 
-#tiggdodqmo .gt_summary_row {
+#snhtyaoeyj .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2277,16 +2277,16 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#tiggdodqmo .gt_first_summary_row {
+#snhtyaoeyj .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_first_summary_row.thick {
+#snhtyaoeyj .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#tiggdodqmo .gt_last_summary_row {
+#snhtyaoeyj .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2296,7 +2296,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_grand_summary_row {
+#snhtyaoeyj .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2306,7 +2306,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#tiggdodqmo .gt_first_grand_summary_row {
+#snhtyaoeyj .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2316,7 +2316,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-top-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_last_grand_summary_row_top {
+#snhtyaoeyj .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2326,11 +2326,11 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_striped {
+#snhtyaoeyj .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#tiggdodqmo .gt_table_body {
+#snhtyaoeyj .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2339,7 +2339,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-bottom-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_footnotes {
+#snhtyaoeyj .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2353,7 +2353,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_footnote {
+#snhtyaoeyj .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2362,7 +2362,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#tiggdodqmo .gt_sourcenotes {
+#snhtyaoeyj .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2376,7 +2376,7 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   border-right-color: #D3D3D3;
 }
 
-#tiggdodqmo .gt_sourcenote {
+#snhtyaoeyj .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2384,72 +2384,72 @@ Score (logrank) test = 13.72  on 2 df,   p=0.001</code></pre>
   padding-right: 5px;
 }
 
-#tiggdodqmo .gt_left {
+#snhtyaoeyj .gt_left {
   text-align: left;
 }
 
-#tiggdodqmo .gt_center {
+#snhtyaoeyj .gt_center {
   text-align: center;
 }
 
-#tiggdodqmo .gt_right {
+#snhtyaoeyj .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#tiggdodqmo .gt_font_normal {
+#snhtyaoeyj .gt_font_normal {
   font-weight: normal;
 }
 
-#tiggdodqmo .gt_font_bold {
+#snhtyaoeyj .gt_font_bold {
   font-weight: bold;
 }
 
-#tiggdodqmo .gt_font_italic {
+#snhtyaoeyj .gt_font_italic {
   font-style: italic;
 }
 
-#tiggdodqmo .gt_super {
+#snhtyaoeyj .gt_super {
   font-size: 65%;
 }
 
-#tiggdodqmo .gt_footnote_marks {
+#snhtyaoeyj .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#tiggdodqmo .gt_asterisk {
+#snhtyaoeyj .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#tiggdodqmo .gt_indent_1 {
+#snhtyaoeyj .gt_indent_1 {
   text-indent: 5px;
 }
 
-#tiggdodqmo .gt_indent_2 {
+#snhtyaoeyj .gt_indent_2 {
   text-indent: 10px;
 }
 
-#tiggdodqmo .gt_indent_3 {
+#snhtyaoeyj .gt_indent_3 {
   text-indent: 15px;
 }
 
-#tiggdodqmo .gt_indent_4 {
+#snhtyaoeyj .gt_indent_4 {
   text-indent: 20px;
 }
 
-#tiggdodqmo .gt_indent_5 {
+#snhtyaoeyj .gt_indent_5 {
   text-indent: 25px;
 }
 
-#tiggdodqmo .katex-display {
+#snhtyaoeyj .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#tiggdodqmo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#snhtyaoeyj div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 </style>

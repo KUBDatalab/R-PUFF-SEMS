@@ -2327,6 +2327,20 @@ F-statistic:  2194 on 1 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p>Typisk: Større eller mindre end 0.05.</p>
 <p>Tæt sammenhæng mellem t-value og p-value!</p>
 </div>
+<aside class="notes">
+<p>(1-print(pt(8.113, df = 48), digits = 17))*2</p>
+<p>pt fordi det er en t-test, ikke normalfordelingen. gange to fordi forskellen kan være til begge sider.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="populær-ting-i-eksamensopgaver" class="slide level2">
 <h2>Populær ting i eksamensopgaver</h2>
@@ -2468,7 +2482,7 @@ F-statistic:  2194 on 1 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 <div class="evensmaller">
 <p>Når vi har mere end en forklarende variabel - kalder vi det for multipel lineær regression.</p>
 <div class="fragment">
-<p>Jeg har bemærket at modelbesvarelser kalder det hele for multipel lineær regression. Det kræver sådan set at der er mere end en forklarende variabel. Her har vi to, så det er faktisk multipelt.</p>
+<p>Jeg har bemærket at modelbesvarelser kalder det hele for multipel lineær regression. Det kræver sådan set at der er mere end en forklarende variabel. Her har vi to, så det <em>er</em> faktisk multipelt.</p>
 </div>
 <div class="fragment">
 <p>Hvad var det?</p>
@@ -2501,7 +2515,7 @@ F-statistic:  2194 on 1 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p>Det er jo ikke kontinuært. Hvordan så?</p>
 </div>
 <div class="fragment">
-<p><code>lm</code> klarer det fint. Vi skal blot huske at fortælle funktionen at <code>smoke</code> er en kategorisk variabel. Det gør vi ved at pakke variablen ind i funktionen <code>factor()</code></p>
+<p>Det klarer <code>lm</code> fint. Vi skal blot huske at fortælle funktionen at <code>smoke</code> er en kategorisk variabel. Det gør vi ved at pakke variablen ind i funktionen <code>factor()</code></p>
 </div>
 <div class="fragment">
 <p>Men så bliver det heller ikke mere kompliceret (i de eksamensopgaver jeg har set)</p>
@@ -2512,7 +2526,7 @@ F-statistic:  2194 on 1 and 48 DF,  p-value: &lt; 2.2e-16</code></pre>
 <p>Variable der kun kan tage èn af flere værdier.</p>
 <p>De kan være ordnede - så de ligger i en bestemt rækkefølge. Det gør de her, 1 er mindre rygning end 2, som igen er mindre rygning end 3. Der behøver ikke være en “god-dårlig” betydning i det.</p>
 <p>De kan også være uordnede - så er rækkefølgen ligegyldig. Det kunne være mand-kvinde.</p>
-<p>Det væsentligste er at enten er man i en kategori. Eller også er man i en anden.</p>
+<p>Det væsentligste er at <em>enten</em> er man i en kategori. <em>Eller</em> også er man i en anden.</p>
 </section>
 <section id="opgaven-fortsætter" class="slide level2">
 <h2>Opgaven fortsætter</h2>
@@ -5222,6 +5236,22 @@ Antal mænd (0): 44</p>
 <div id="qwebr-insertion-location-5"></div>
 <noscript>Please enable JavaScript to experience the dynamic code cell content on this page.</noscript>
 </div></div>
+<aside class="notes">
+<p>t-value for køn:</p>
+<p>-7.730/3.715 = -2.080754</p>
+<p>Estimate for FEDME</p>
+<p>7.172*4.049 = 29.03943</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="fedme-og-blodtryk-6" class="slide level2">
 <h2>Fedme og blodtryk</h2>

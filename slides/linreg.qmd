@@ -399,6 +399,13 @@ Typisk: Større eller mindre end 0.05.
 Tæt sammenhæng mellem t-value og p-value! 
 ::::
 
+:::: notes
+
+(1-print(pt(8.113, df = 48), digits = 17))*2
+
+pt fordi det er en t-test, ikke normalfordelingen. gange to fordi forskellen kan være til begge sider.
+
+::::
 
 ## Populær ting i eksamensopgaver
 
@@ -528,7 +535,7 @@ Når vi har mere end en forklarende variabel - kalder vi det for multipel lineæ
 
 :::: {.fragment}
 
-Jeg har bemærket at modelbesvarelser kalder det hele for multipel lineær regression. Det kræver sådan set at der er mere end en forklarende variabel. Her har vi to, så det er faktisk multipelt.
+Jeg har bemærket at modelbesvarelser kalder det hele for multipel lineær regression. Det kræver sådan set at der er mere end en forklarende variabel. Her har vi to, så det _er_ faktisk multipelt.
 ::::
 :::: {.fragment}
 
@@ -569,7 +576,7 @@ smoke: Rygning under graviditet (1=0 cigaretter/dag, 2=1-10 cigaretter/dag, 3 = 
 Det er jo ikke kontinuært. Hvordan så?
 ::::
 :::: {.fragment}
-`lm` klarer det fint. Vi skal blot huske at fortælle funktionen at `smoke` er en kategorisk variabel. Det gør vi ved at pakke variablen ind i funktionen `factor()`
+Det klarer `lm` fint. Vi skal blot huske at fortælle funktionen at `smoke` er en kategorisk variabel. Det gør vi ved at pakke variablen ind i funktionen `factor()`
 ::::
 :::: {.fragment}
 Men så bliver det heller ikke mere kompliceret (i de eksamensopgaver jeg har set)
@@ -583,7 +590,7 @@ De kan være ordnede - så de ligger i en bestemt rækkefølge. Det gør de her,
 
 De kan også være uordnede - så er rækkefølgen ligegyldig. Det kunne være mand-kvinde. 
 
-Det væsentligste er at enten er man i en kategori. Eller også er man i en anden.
+Det væsentligste er at _enten_ er man i en kategori. _Eller_ også er man i en anden.
 
 ## Opgaven fortsætter
 
@@ -1166,6 +1173,19 @@ Beregn det manglende estimat for FEDME og t value for KØN.
 ```
 ::::
 ::::
+
+:::: notes
+
+t-value for køn:
+
+-7.730/3.715 = -2.080754
+
+Estimate for FEDME
+
+7.172*4.049 = 29.03943
+
+::::
+
 
 ## Fedme og blodtryk
 

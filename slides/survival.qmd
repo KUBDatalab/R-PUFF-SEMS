@@ -333,20 +333,20 @@ Det er almindeligt at vi blot skriver det sådan. Fuldt udfoldet med argumentnav
 
 `Surv(time = time, event = status == 2)`
 
-Det ser således ud: 
+Resultatet ser således ud: 
 
 ```{r}
 with(lung, Surv(time = time, event = status == 2)) |> head()
 ```
 
 Patient 1 har hændelse efter 306 dage, patient 2 efter 455 dage,
-patient 3 er højrecensureret efter 1010, og var stadig i live.
+patient 3 er højrecensureret (+) efter 1010, og var stadig i live.
 
 
 
 `survfit(Surv(time, status == 2)~1, data = lung)` fitter det survival objekt Surv leverer. 
 
-Vi siger "som funktion af 1" med `~1`: Dvs alle observationer medtages, der opdeles ikke efter noget. Vi skal specificere hvilket data vi arbejder på, med `data = lung`. Resultatet gemmer vi i objektet `fit`
+Vi siger "som funktion af 1" med `~1`: Dvs alle observationer medtages, der opdeles ikke efter noget. Vi skal specificere hvilke data vi arbejder på, med `data = lung`. Resultatet gemmer vi i objektet `fit`
 
 Endelig plotter vi med 
 `plot(fit, mark.time = TRUE)`
@@ -596,7 +596,7 @@ Der justeres ikke for noget i sammenligningen.
 :::: incremental
 - Hazard var den risiko en gruppe under risiko havde for at opleve hændelsen. 
 - I følge jeres undervisning:
-  - Den øjeblikkelige event-rate omkrint tid t blandt dem, der stadig er event-frie lige før t.
+  - Den øjeblikkelige event-rate omkring tiden t blandt de, der stadig er event-frie lige før t.
 - Det er altid til et bestemt punkt. Og vi har mere end en gruppe.
 - Fænomenet proportional hazard udtrykker at der er en proportionalitet mellem to hazard kurver, to grupper.
 - Hvis hazard for den ene  gruppe fordobles fra uge 1 til uge 7. Så fordobles hazard for den anden gruppe også (fra uge 1 til uge 7).

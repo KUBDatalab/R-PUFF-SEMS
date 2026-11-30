@@ -97,6 +97,13 @@ Den der sære konstruktion med I((mage-25)/10), hvor kom den fra? Den var oplyst
 
 ::::
 
+:::: notes
+
+I er der, fordi vi godt vil fitte på (mage-25)/10. Vi bruger allerede +. Men - har også en bestemt betydning. Det har / også! Her vil vi beregne
+(mage-25)/10
+
+::::
+
 ## Hvad betyder de enkelte dele?
 
 :::: evensmaller
@@ -204,6 +211,12 @@ p=2⋅P(Z≥∣z∣). Eller: 2*(1 - pnorm(abs(z)))
 
 ```
 ::::
+::::
+
+:::: notes
+
+Sammenhæng illustreres ved Estimate / std. error. Samme sammenhæng som vi har set tidligere!
+
 ::::
 
 ## Estimaterne
@@ -505,6 +518,50 @@ $p = \frac{\text{odds}}{1 + \text{odds}}$
 ::::
 
 
+:::: notes
+Interceptet er log-odds for fosterdød for baseline.
+
+Baseline er en 25 årig kvinde. Uden feber episoder, der ikke har røget under graviditeten
+
+odds:
+
+```{r, echo = TRUE}
+(odds <- exp(-5.0526))
+```
+
+Meget lav. 
+
+95% KI. Vi finder det først på log-odds skala
+
+```{r, echo = TRUE}
+(log_ki <- -5.0526 + c(-1,1)*1.96*0.1758)
+```
+
+Og så på odds skala
+
+```{r, echo = TRUE}
+(ki <- exp(log_ki))
+```
+
+Sandsynlighed:
+
+```{r, echo = TRUE }
+(p <- odds/(1+odds))
+```
+
+Gang med 100 for at få procent
+
+Den hurtige vej fra ki-odds til ki p:
+```{r, echo = TRUE}
+ki/(1+ki)
+```
+
+
+Ved meget små odds er sandsynlighed og odds næsten det samme. Hvorfor? fordi vi dividerer med noget der er næste 1, ford i odds er ret lille. 
+
+::::
+
+
 ## Mors rygning - alder
 
 :::: {.columns}
@@ -588,6 +645,33 @@ Signifikant?
 ::::
 ::::
 
+:::: notes
+
+Det er samme regnestykker som sidst.
+
+Oddratio (RATIO!)
+
+```{r}
+(OR <- exp(0.7423))
+```
+
+log-ki for log-OR for alder:
+
+```{r}
+(log_ki <- 0.7423 + c(-1,1)*1.96*0.2149)
+```
+
+og KI for OR:
+
+```{r}
+exp(log_ki)
+```
+
+Estimatet var 2.1, det vil sige 2.1 gange så høje odds for fosterdød når mors alder stiger med 10 år.
+
+Og den sande effekt ligger plausibelt mellem 38 og 220% højere odds
+
+::::
 
 
 ## Mors rygning - resten

@@ -1014,6 +1014,10 @@ At vores estimat ligger så langt fra $H_0$, at vi kan forkaste $H_0$, at forske
 
 Og det kan vi med en sikkerhed på $\alpha = 0.05$
 
+:::: notes
+Herfra er det eksamensopgaver - vi kan springe til slide 55, der har den sidste væsentlige eksamensrelevante pointe
+
+::::
 
 
 ## Ændring i blodtryk

@@ -1,0 +1,1100 @@
+---
+title: "Lineær regression"
+subtitle: "Teori på 30 minutter · opgaver og diskussion"
+lang: da
+format:
+  revealjs:
+    theme: simple
+    slide-number: "c/t"
+    width: 1280
+    height: 800
+    margin: 0.06
+    center: false
+    transition: none
+    html-math-method: mathjax
+    embed-resources: true
+    footer: "KUB Datalab · PUFF/SEMS"
+    include-in-header:
+      text: |
+        <style>
+        :root { --r-main-font: Arial, sans-serif; --r-heading-font: Arial, sans-serif;
+          --r-main-font-size: 30px; --r-main-color: #182b36; --r-heading-color: #103f51;
+          --r-link-color: #14657a; --r-heading-text-transform: none; }
+        .reveal { font-size: 30px; }
+        .reveal h1 { font-size: 2.15em; }
+        .reveal h2 { font-size: 1.42em; margin-bottom: .48em; }
+        .reveal p { margin: .4em 0; }
+        .reveal li { margin-bottom: .23em; }
+        .reveal table { font-size: .83em; margin: .5em auto; width: 100%; }
+        .reveal table th, .reveal table td { padding: .23em .4em; }
+        .reveal table thead { color: #103f51; }
+        .reveal .compact { font-size: .85em; }
+        .reveal .compact table { font-size: .94em; }
+        .reveal .cue { border-left: 5px solid #bc722d; padding: .2em .6em;
+          background: #f7f2eb; margin-top: .65em; }
+        .reveal .opgave h2 { color: #85501f; }
+        .reveal .svar h2 { color: #20694d; }
+        .reveal .columns { display: flex; gap: 1.2em; align-items: flex-start; }
+        .reveal .column { flex: 1; min-width: 0; }
+        .reveal .figure-inline svg { width: 100%; height: auto; max-height: 440px; }
+        .reveal pre { font-size: .66em; width: 100%; box-shadow: none; }
+        .reveal .slide-number { font-size: 16px; }
+        .reveal .footer { font-size: 16px; }
+        </style>
+---
+
+## Hvad skal vi kunne bagefter?
+
+<!--
+UNDERVISER
+Ny, selvstændig version med udgangspunkt i slides/linreg.qmd i
+KUBDatalab/R-PUFF-SEMS. Kildens blob-SHA:
+0fe9de372c10b3e4284a87ef8a0bda2d8d23b39c (hentet 4. december 2026).
+
+Forløb: 30 min teori (de første 16 indholdsslides), 15 min selvstændigt
+arbejde med opgave 1 og 2, derefter ca. 10 min fælles diskussion.
+Opgave 3 er valgfri og ligger ud over de 15 minutter.
+Titelsliden indgår ikke som et selvstændigt undervisningspunkt.
+Tidsangivelserne i talernoterne summerer til 30 min for teoridelen.
+
+Talernoter: tryk S i præsentationen. Hver opgave fylder én slide.
+Modelbesvarelser kommer efter alle opgaveslides. Bilag er opslag, som
+kan springes over i undervisningen. De korte mundtlige spørgsmål i
+teoridelen skal tage højst 10-20 sekunder hver.
+
+Der kræves ingen R-pakker, webR-udvidelse eller lokale billed-/CSS-filer.
+R-koden i bilaget vises som tekst og køres ikke under rendering.
+Render med: quarto render linreg_teori_og_opgaver.qmd
+
+Tallene i opgaverne er fra kilden. Opgaveformuleringerne er forkortet og
+bearbejdet. Beregninger benytter de viste, afrundede koefficienter.
+I opgave 1 er n/frihedsgrader ikke oplyst: 1,96 anvendes udtrykkeligt
+som normaltilnærmelse. I opgave 2 og 3 gives t-kritiske værdier.
+Alle test og intervaller er tosidede med 5 % signifikansniveau.
+-->
+
+1. **Opstille og forklare modellen:** Hvad beskriver hvert led?
+2. **Læse en koefficient:** Hvilken forskel beskriver den, og i hvilken enhed?
+3. **Vurdere usikkerheden:** Beregne teststørrelse og konfidensinterval.
+4. **Forudsige en middelværdi:** Indsætte de relevante værdier i modellen.
+
+::: {.cue}
+**30 min teori → 15 min opgaver → fælles diskussion.**
+:::
+
+::: {.notes}
+0-1 min · 1 minut.
+Opgaverne kræver formler, lommeregner og fortolkning. De kræver ikke R.
+R kan bruges til kontrol bagefter. Brug opgave 1 og 2 i de 15 minutter;
+opgave 3 er til hurtige grupper eller en senere repetition.
+Dette slidesæt handler om lineær regression. RR og chi-i-anden i
+feedbacken er eksempler på et ønske om mere teori; de er ikke nye emner her.
+:::
+
+## Hvilket spørgsmål besvarer regression?
+
+**Hvordan hænger middelværdien af en målt størrelse sammen med andre variable?**
+
+| Rolle | Eksempel | Type |
+|:--|:--|:--|
+| Respons, $Y$ | Fødselsvægt i gram | Kontinuert |
+| Forklarende variabel, $x$ | Alkohol, genstande pr. uge | Numerisk |
+| Forklarende variabel, $z$ | Rygekategori | Kategorisk |
+
+**Simpel regression:** én forklarende variabel.  
+**Multipel regression:** flere forklarende variable.
+
+::: {.notes}
+1-3 min · 2 minutter.
+Vi vælger analyse ud fra spørgsmålet og responsvariablen. En kategorisk
+forklarende variabel er helt forenelig med lineær regression.
+Responsen i vores eksempler er kontinuert. En binær respons vil typisk
+føre til logistisk regression, hvis formålet er at modellere sandsynligheden.
+En sammenhæng er ikke i sig selv dokumentation for årsag og virkning.
+:::
+
+## Modellen: middelværdi plus individuel afvigelse
+
+$$
+Y_i=\underbrace{\beta_0+\beta_1x_i}_{E(Y_i\mid x_i)}+\varepsilon_i
+$$
+
+| Led | Betydning |
+|:--|:--|
+| $i=1,\ldots,n$ | Observationens nummer; $n$ er antal observationer |
+| $Y_i$, $x_i$ | Respons og forklarende værdi for observation $i$ |
+| $\beta_0$ | Skæring: middelværdien af $Y$, når $x=0$ |
+| $\beta_1$ | Hældning: ændring i middelværdien pr. enhed $x$ |
+| $\varepsilon_i$ | Individuel afvigelse fra den sande regressionsmiddelværdi |
+
+Modellen forudsætter $E(\varepsilon_i\mid x_i)=0$.
+
+::: {.notes}
+3-5 min · 2 minutter.
+Læs formlen som en hel sætning. E(Y|x) betyder den forventede værdi eller
+middelværdi blandt observationer med denne x-værdi. Betaerne er ukendte
+populationsparametre. Efter estimation skrives de med hat.
+Hældningen beskriver en forskel mellem forventede værdier, når x varierer.
+Den siger ikke, at alle individer ændrer sig med præcis dette antal.
+Den uobserverbare fejl epsilon er ikke det samme som det beregnede residual.
+:::
+
+## Den estimerede linje og residualet
+
+:::: {.columns}
+::: {.column style="flex: 1.3;"}
+```{=html}
+<div class="figure-inline">
+<svg role="img" aria-label="Punkter med estimeret regressionslinje og et markeret lodret residual" xmlns:xlink="http://www.w3.org/1999/xlink" width="511.2pt" height="331.2pt" viewBox="0 0 511.2 331.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T08:07:32.209194</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 331.2 
+L 511.2 331.2 
+L 511.2 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 60.68 275.2 
+L 485.46 275.2 
+L 485.46 21.96 
+L 60.68 21.96 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="mf3d84985f4" d="M 0 0 
+L 0 3.5 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mf3d84985f4" x="60.68" y="275.2" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="60.68" y="293.597656" transform="rotate(-0 60.68 293.597656)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#mf3d84985f4" x="145.636" y="275.2" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="145.636" y="293.597656" transform="rotate(-0 145.636 293.597656)">2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#mf3d84985f4" x="230.592" y="275.2" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="230.592" y="293.597656" transform="rotate(-0 230.592 293.597656)">4</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mf3d84985f4" x="315.548" y="275.2" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="315.548" y="293.597656" transform="rotate(-0 315.548 293.597656)">6</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#mf3d84985f4" x="400.504" y="275.2" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="400.504" y="293.597656" transform="rotate(-0 400.504 293.597656)">8</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mf3d84985f4" x="485.46" y="275.2" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="485.46" y="293.597656" transform="rotate(-0 485.46 293.597656)">10</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle" x="273.07" y="312.114844" transform="rotate(-0 273.07 312.114844)">Forklarende værdi, x</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <path d="M 60.68 247.062222 
+L 485.46 247.062222 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #e9eef0; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8">
+      <defs>
+       <path id="m64802d3d83" d="M 0 0 
+L -3.5 0 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m64802d3d83" x="60.68" y="247.062222" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="53.68" y="252.76105" transform="rotate(-0 53.68 252.76105)">2</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_9">
+      <path d="M 60.68 190.786667 
+L 485.46 190.786667 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #e9eef0; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m64802d3d83" x="60.68" y="190.786667" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="53.68" y="196.485495" transform="rotate(-0 53.68 196.485495)">4</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_11">
+      <path d="M 60.68 134.511111 
+L 485.46 134.511111 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #e9eef0; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12">
+      <g>
+       <use xlink:href="#m64802d3d83" x="60.68" y="134.511111" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="53.68" y="140.209939" transform="rotate(-0 53.68 140.209939)">6</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_13">
+      <path d="M 60.68 78.235556 
+L 485.46 78.235556 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #e9eef0; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14">
+      <g>
+       <use xlink:href="#m64802d3d83" x="60.68" y="78.235556" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="53.68" y="83.934384" transform="rotate(-0 53.68 83.934384)">8</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_15">
+      <path d="M 60.68 21.96 
+L 485.46 21.96 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #e9eef0; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16">
+      <g>
+       <use xlink:href="#m64802d3d83" x="60.68" y="21.96" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="53.68" y="27.658828" transform="rotate(-0 53.68 27.658828)">10</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 15px; font-family: 'DejaVu Sans'; text-anchor: middle" x="27.472969" y="148.58" transform="rotate(-90 27.472969 148.58)">Respons, y</text>
+    </g>
+   </g>
+   <g id="line2d_17">
+    <path d="M 60.68 244.951889 
+L 485.46 52.208111 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #103f51; stroke-width: 2.3; stroke-linecap: square"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 60.68 275.2 
+L 60.68 21.96 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 60.68 275.2 
+L 485.46 275.2 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="me76a46567b" d="M 0 3.708099 
+C 0.983399 3.708099 1.926654 3.317391 2.622022 2.622022 
+C 3.317391 1.926654 3.708099 0.983399 3.708099 0 
+C 3.708099 -0.983399 3.317391 -1.926654 2.622022 -2.622022 
+C 1.926654 -3.317391 0.983399 -3.708099 0 -3.708099 
+C -0.983399 -3.708099 -1.926654 -3.317391 -2.622022 -2.622022 
+C -3.317391 -1.926654 -3.708099 -0.983399 -3.708099 0 
+C -3.708099 0.983399 -3.317391 1.926654 -2.622022 2.622022 
+C -1.926654 3.317391 -0.983399 3.708099 0 3.708099 
+z
+" style="stroke: #547582"/>
+    </defs>
+    <g clip-path="url(#pdd76e8bc5d)">
+     <use xlink:href="#me76a46567b" x="103.158" y="241.434667" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="145.636" y="199.228" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="188.114" y="204.855556" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="230.592" y="142.952444" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="273.07" y="151.393778" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="315.548" y="92.304444" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="358.026" y="134.511111" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="400.504" y="83.863111" style="fill: #547582; stroke: #547582"/>
+     <use xlink:href="#me76a46567b" x="442.982" y="86.676889" style="fill: #547582; stroke: #547582"/>
+    </g>
+   </g>
+   <g id="text_14">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #85501f" x="338.9109" y="85.27" transform="rotate(-0 338.9109 85.27)">observeret yᵢ</text>
+   </g>
+   <g id="text_15">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #103f51" x="338.9109" y="140.560733" transform="rotate(-0 338.9109 140.560733)">forventet ŷᵢ</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 20px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #85501f" x="300.6807" y="116.323783" transform="rotate(-0 300.6807 116.323783)">eᵢ</text>
+   </g>
+   <g id="line2d_18">
+    <path d="M 315.548 129.305622 
+L 315.548 92.304444 
+" clip-path="url(#pdd76e8bc5d)" style="fill: none; stroke: #bc722d; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="m36ff135430" d="M 0 4.1833 
+C 1.109424 4.1833 2.173559 3.742521 2.95804 2.95804 
+C 3.742521 2.173559 4.1833 1.109424 4.1833 0 
+C 4.1833 -1.109424 3.742521 -2.173559 2.95804 -2.95804 
+C 2.173559 -3.742521 1.109424 -4.1833 0 -4.1833 
+C -1.109424 -4.1833 -2.173559 -3.742521 -2.95804 -2.95804 
+C -3.742521 -2.173559 -4.1833 -1.109424 -4.1833 0 
+C -4.1833 1.109424 -3.742521 2.173559 -2.95804 2.95804 
+C -2.173559 3.742521 -1.109424 4.1833 0 4.1833 
+z
+" style="stroke: #bc722d"/>
+    </defs>
+    <g clip-path="url(#pdd76e8bc5d)">
+     <use xlink:href="#m36ff135430" x="315.548" y="92.304444" style="fill: #bc722d; stroke: #bc722d"/>
+    </g>
+   </g>
+   <g id="PathCollection_3">
+    <defs>
+     <path id="m0b08cb697b" d="M 0 3.872983 
+C 1.027127 3.872983 2.012324 3.464901 2.738613 2.738613 
+C 3.464901 2.012324 3.872983 1.027127 3.872983 0 
+C 3.872983 -1.027127 3.464901 -2.012324 2.738613 -2.738613 
+C 2.012324 -3.464901 1.027127 -3.872983 0 -3.872983 
+C -1.027127 -3.872983 -2.012324 -3.464901 -2.738613 -2.738613 
+C -3.464901 -2.012324 -3.872983 -1.027127 -3.872983 0 
+C -3.872983 1.027127 -3.464901 2.012324 -2.738613 2.738613 
+C -2.012324 3.464901 -1.027127 3.872983 0 3.872983 
+z
+" style="stroke: #103f51; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#pdd76e8bc5d)">
+     <use xlink:href="#m0b08cb697b" x="315.548" y="129.305622" style="fill: #ffffff; stroke: #103f51; stroke-width: 2"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pdd76e8bc5d">
+   <rect x="60.68" y="21.96" width="424.78" height="253.24"/>
+  </clipPath>
+ </defs>
+</svg>
+
+</div>
+```
+:::
+::: {.column .compact}
+$$\hat y_i=\hat\beta_0+\hat\beta_1x_i$$
+
+**Hat:** et estimat beregnet fra stikprøven.
+
+$$e_i=y_i-\hat y_i$$
+
+**Residual:** observeret værdi minus den estimerede middelværdi.
+
+Punkt over linjen: $e_i>0$.  
+Punkt under linjen: $e_i<0$.
+:::
+::::
+
+::: {.notes}
+5-7 min · 2 minutter.
+Figuren er et konstrueret illustrationseksempel med en tilpasset linje.
+Peg på den lodrette afstand. Residualer måles i samme enhed som Y.
+Et estimat af en middelværdi er ikke en eksakt forudsigelse for et individ.
+Spørg kort: Hvilket fortegn har residualet for et punkt under linjen?
+:::
+
+## Hvordan finder vi linjen? Mindste kvadrater
+
+Vælg koefficienterne, så **summen af de kvadrerede residualer** er mindst:
+
+$$
+\mathrm{RSS}=\sum_{i=1}^{n}e_i^2
+=\sum_{i=1}^{n}\big[y_i-(\hat\beta_0+\hat\beta_1x_i)\big]^2
+$$
+
+For simpel lineær regression bliver løsningen:
+
+$$
+\hat\beta_1=\frac{\sum_i(x_i-\bar x)(y_i-\bar y)}{\sum_i(x_i-\bar x)^2},
+\qquad \hat\beta_0=\bar y-\hat\beta_1\bar x
+$$
+
+::: {.compact}
+$\sum$ betyder »læg sammen for alle observationer«; $\bar x$ og $\bar y$ er stikprøvegennemsnit. Tælleren måler samvariation; nævneren måler variation i $x$.
+:::
+
+::: {.notes}
+7-9 min · 2 minutter.
+Vi gennemgår ideen, ikke en algebraisk udledning. Kvadrering forhindrer,
+at positive og negative residualer ophæver hinanden, og giver store
+afvigelser større vægt. OLS er forkortelsen for ordinary least squares.
+Ved OLS med intercept er summen af residualerne faktisk nul; det er ikke
+den almindelige sum, vi minimerer. Slopeformlen kræver variation i x.
+De studerende skal kunne forklare princippet; de to lukkede formler er
+til forståelsen og kan bruges, hvis en opgave giver rå observationer.
+:::
+
+## Eksemplet bag modellen · blodtryk og fedmegrad {.compact}
+
+En eksamensopgave giver os data for **102 personer: 44 mænd og 58 kvinder**. Hver række i datasættet er en person med følgende oplysninger:
+
+| Variabel | Hvad har vi målt eller registreret? | Rolle i modellen |
+|:--|:--|:--|
+| BLODTRYK | Systolisk blodtryk i mmHg | Respons, $Y$ |
+| FEDME | Vægt divideret med idealvægt; 1,2 = 120 % | Numerisk forklarende variabel, $x$ |
+| KØN | 0 = mand, 1 = kvinde | Kategorisk forklarende variabel, $z$ |
+
+**Spørgsmålet:** Hvordan hænger middelblodtrykket sammen med fedmegraden, og hvordan ser sammenhængen ud, når vi også tager højde for køn?
+
+::: {.notes}
+9-10 min · 1 minut.
+Introducer situationen før koefficienterne. Det er samme datasituation,
+som de studerende møder i opgave 2. Antal og variabeldefinitioner er fra
+kildens eksamensopgave; et bestemt studiedesign er ikke oplyst.
+Fedmegrad er et forhold mellem vægt og idealvægt, ikke BMI. En ændring
+fra 1,1 til 1,2 er en stigning på 0,1 i dette forhold.
+Vi begynder med blodtryk som funktion af fedmegrad alene og tilføjer
+derefter køn. Tallene 90 og 25 på næste slide er illustrative koefficienter;
+opgave 2 bruger de koefficienter, der faktisk er oplyst i eksamensopgaven.
+:::
+
+## Hvad betyder hældningen og skæringen?
+
+Et illustrativt eksempel:
+
+$$\widehat{\text{blodtryk}}=90+25\cdot\text{fedmegrad}$$
+
+| Beregning | Fortolkning |
+|:--|:--|
+| $\hat\beta_1=25$ | En forskel på 1 i fedmegrad svarer til 25 mmHg i forventet blodtryk |
+| $25\cdot0{,}1=2{,}5$ | En forskel på 0,1 svarer til 2,5 mmHg |
+| $90+25\cdot1{,}2=120$ | Forventet blodtryk ved fedmegrad 1,2: 120 mmHg |
+
+**Skæringen 90** gælder ved fedmegrad 0. Den kan ligge uden for et meningsfuldt dataområde.
+
+::: {.notes}
+10-12 min · 2 minutter.
+Fedmegrad er i kildens opgave vægt divideret med idealvægt: 1,2 betyder
+120 % af idealvægten. Det er ikke BMI. Tallene 90 og 25 er undervisningstal,
+ikke koefficienterne i opgave 2. Enheden for beta1 er enheden for Y
+divideret med enheden for x. At interceptet ikke har en relevant klinisk
+fortolkning forhindrer ikke, at det indgår korrekt i beregningerne.
+Spørg: Hvor meget er forskellen ved en stigning fra 1,1 til 1,3? Svar: 5 mmHg.
+:::
+
+## Multipel regression: hvad betyder »justeret«?
+
+$$
+E(Y\mid x,z)=\beta_0+\beta_1x+\beta_2z
+$$
+
+**$\beta_1$ sammenligner forventede værdier ved forskelligt $x$, men samme $z$.**
+
+For blodtryk, fedmegrad og køn:
+
+- Fedmekoefficienten sammenligner personer af samme køn.
+- Kønskoefficienten sammenligner personer med samme fedmegrad.
+- En ujusteret og en justeret forskel kan derfor være forskellige.
+
+::: {.cue}
+»Alt andet lige« betyder her: de øvrige variable **i modellen** holdes faste.
+:::
+
+::: {.notes}
+12-14 min · 2 minutter.
+Multipel regression justerer kun for de variable og den modelstruktur,
+der faktisk er med. Den kontrollerer ikke automatisk for alle andre forhold.
+I en additiv model uden interaktion er hældningen for x den samme ved
+alle z-værdier. Justering gør ikke i sig selv en sammenhæng kausal.
+En kategorisk variabel med flere niveauer kan give flere koefficienter,
+selv om den kun tæller som én forklarende variabel.
+:::
+
+## Eksemplet bag modellen · fødselsvægt og rygning {.compact}
+
+I en anden eksamensopgave kobles **barnets fødselsvægt** til oplysninger om **moderens rygning og alkoholindtag under graviditeten**.
+
+| Variabel | Hvad har vi målt eller registreret? | Rolle i modellen |
+|:--|:--|:--|
+| weight | Fødselsvægt i gram | Kontinuert respons, $Y$ |
+| smoke | 1 = ingen, 2 = 1-10, 3 = 11+ cigaretter/dag | Kategorisk forklarende variabel |
+| alco | Antal genstande pr. uge | Numerisk forklarende variabel, $a$ |
+
+**Spørgsmålet:** Hvordan varierer den forventede fødselsvægt mellem rygekategorierne, når alkoholindtaget holdes fast?
+
+::: {.notes}
+14-15 min · 1 minut.
+Det er samme datasituation som i opgave 1. En observation i modellen
+indeholder en fødselsvægt og de tilhørende oplysninger om moderens
+rygning og alkoholindtag. Opgaven giver ikke nok oplysninger til at
+beskrive rekruttering eller studiedesign mere detaljeret.
+Pointen er, at responsen fortsat er kontinuert, selv om rygning er
+opdelt i kategorier. Kategorinumrene angiver grupper, ikke et bestemt
+antal cigaretter. På næste slide oversættes grupperne til indikatorer,
+så modellen kan sammenligne hver rygegruppe med gruppen uden rygning.
+:::
+
+## Tre kategorier giver to indikatorer
+
+Rygekategorier: **1 = ingen**, **2 = 1-10**, **3 = 11+ cigaretter/dag**.
+
+$$
+E(Y\mid\text{rygning},a)=\beta_0+\beta_2 I_2+\beta_3 I_3+\beta_a a
+$$
+
+| Rygekategori | $I_2$ | $I_3$ | Forventet fødselsvægt ved alkoholindtag $a$ |
+|:--|--:|--:|:--|
+| 1: reference | 0 | 0 | $\beta_0+\beta_a a$ |
+| 2 | 1 | 0 | $\beta_0+\beta_2+\beta_a a$ |
+| 3 | 0 | 1 | $\beta_0+\beta_3+\beta_a a$ |
+
+$I_k=1$, hvis observationen tilhører kategori $k$; ellers 0.  
+**Hver rygekoefficient er en forskel i forhold til kategori 1.**
+
+::: {.notes}
+15-17 min · 2 minutter.
+Tre rygekategorier er ikke talværdier med lige store afstande. Kodningen
+med indikatorer tvinger ikke forskellen 1→2 til at være lig forskellen 2→3.
+Beta2 og beta3 lægges ikke sammen for en person i kategori 3.
+Beta0 gælder både referencekategorien og alkoholindtag nul.
+Der er fire koefficienter inklusive interceptet, altså p=4, selv om der
+kun er to forklarende variable. Symbolet a betegner her alkoholindtaget,
+ikke hældningen i den skolekendte form y=ax+b.
+Spørg: Hvilke indikatorer er 1 for kategori 3? Kun I3.
+:::
+
+## Standardfejlen: usikkerhed på en koefficient
+
+**$\mathrm{SE}(\hat\beta_j)$** beskriver, hvor meget estimatet varierer mellem gentagne stikprøver.
+
+For simpel regression:
+
+$$
+s=\sqrt{\frac{\sum_i e_i^2}{n-p}},\qquad
+\mathrm{SE}(\hat\beta_1)=\frac{s}{\sqrt{\sum_i(x_i-\bar x)^2}}
+$$
+
+::: {.compact}
+- $s$: estimeret standardafvigelse omkring regressionslinjen.
+- $p$: antal estimerede koefficienter **inklusive intercept**; her $p=2$.
+- Mere variation i $x$ giver bedre mulighed for at bestemme hældningen.
+- Større spredning omkring linjen giver større standardfejl.
+:::
+
+::: {.notes}
+17-20 min · 3 minutter.
+Skeln mellem individuel spredning (s) og usikkerhed på en koefficient (SE).
+Simpel regression bruger n-2 frihedsgrader, fordi vi har estimeret både
+intercept og hældning. n-1 hører til variansestimation omkring ét estimeret
+gennemsnit. n-p er den generelle regel i en model med p uafhængige koefficienter.
+Formlen for SE(beta1) gælder simpel, uvægtet regression under de sædvanlige
+antagelser. I multipel regression aflæser vi de relevante SE i tabellen.
+Variationen i x skal her ses som et mål for informationen om hældningen.
+:::
+
+## Test: hvor langt ligger estimatet fra nul?
+
+$$
+H_0:\beta_j=0,\qquad H_1:\beta_j\ne0,\qquad
+t=\frac{\hat\beta_j-0}{\mathrm{SE}(\hat\beta_j)}
+$$
+
+**$t$ måler afstanden fra nul i antal standardfejl.**  
+Under $H_0$ følger teststørrelsen en t-fordeling med $n-p$ frihedsgrader, når modelantagelserne gælder.
+
+**p-værdi:** Sandsynligheden under $H_0$ for en mindst lige så ekstrem teststørrelse i en af de to retninger.
+
+::: {.cue}
+Ved $\alpha=0{,}05$ forkastes $H_0$, hvis $p<0{,}05$.  
+En lille p-værdi siger noget om evidensen mod $H_0$; størrelsen af forskellen læses af koefficienten.
+:::
+
+::: {.notes}
+20-23 min · 3 minutter.
+En koefficient på -6 med SE 2 giver t=-3. Fortegnet fortæller retningen,
+mens den tosidede test bruger den absolutte værdi.
+p-værdien er ikke sandsynligheden for, at H0 er sand, eller risikoen for,
+at netop vores konklusion er forkert. Signifikansniveauet alpha er den
+langsigtede risiko for type I-fejl under en sand H0.
+Fravær af signifikans dokumenterer ikke, at en sammenhæng er præcis nul.
+Den eksakte t-fordeling kræver normalfordelte, uafhængige fejl med samme
+varians og en korrekt specificeret middelværdimodel.
+:::
+
+## Konfidensinterval: størrelse og usikkerhed
+
+$$
+95\%\text{-KI}:\qquad
+\hat\beta_j\ \pm\ t_{0{,}975;\,n-p}\cdot\mathrm{SE}(\hat\beta_j)
+$$
+
+| Led | Betydning |
+|:--|:--|
+| $\hat\beta_j$ | Estimeret størrelse af sammenhængen |
+| $\mathrm{SE}(\hat\beta_j)$ | Usikkerhed på estimatet |
+| $t_{0{,}975;\,n-p}$ | Kritisk værdi: 2,5 % i hver hale |
+
+Ved mange frihedsgrader er den kritiske værdi **cirka 1,96**.
+
+**Nul uden for KI ⇔ signifikant tosidet test på 5 %**, når test og interval bruger samme metode.
+
+::: {.notes}
+23-25 min · 2 minutter.
+Et konfidensinterval fremkommer ved en metode, der ved gentagen sampling
+vil indeholde den faste, sande parameter i 95 % af tilfældene under antagelserne.
+Det er ikke et interval for 95 % af individerne.
+1,96 følger ikke alene af en antagelse om normalfordelte observationer:
+ved estimeret fejlvarians bruger det sædvanlige lm-interval t-fordelingen.
+Brug opgavens givne kritiske værdi. Et eksempel med 99 frihedsgrader er 1,984.
+:::
+
+## Hvornår er de sædvanlige test og KI rimelige?
+
+| Antagelse | Hvad betyder det i praksis? |
+|:--|:--|
+| Korrekt middelværdimodel | Sammenhængen beskrives passende af modellens led |
+| Uafhængige fejl | Gentagne målinger på samme person kræver særlig håndtering |
+| Samme fejlvarians | Spredningen omkring modellen er omtrent ens på tværs af forklarende værdier |
+| Normalfordelte fejl | Giver eksakte t-test og KI i den klassiske model |
+
+::: {.cue}
+Antagelserne vedrører **afvigelserne omkring modellen**. En forklarende variabel behøver ikke være normalfordelt.
+:::
+
+::: {.notes}
+25-27 min · 2 minutter.
+Residualplot kan afsløre krumning, tragtform og store afvigelser. Q-Q-plot
+kan bruges til at vurdere normalitet af fejl via residualerne. Uafhængighed
+skal især vurderes ud fra studiedesignet. Det er ikke nok bare at se på et plot.
+Man kan beregne en OLS-linje uden normalitet; antagelserne styrer især,
+hvordan vi kan stole på de sædvanlige standardfejl, test og intervaller.
+Ingen praktisk modelkontrol i R her. Hold tiden og forbind med formlerne.
+:::
+
+## Prædiktion: sæt de rigtige værdier ind
+
+For en model med rygning og alkohol:
+
+$$
+\hat y=\hat\beta_0+\hat\beta_2 I_2+\hat\beta_3 I_3+\hat\beta_a a
+$$
+
+1. Find **referencekategorien**.
+2. Sæt de relevante indikatorer til 0 eller 1.
+3. Gang numeriske værdier med deres koefficienter, og læg sammen.
+
+Resultatet er en **estimeret betinget middelværdi**. Et individuelt barns fødselsvægt kan ligge både over og under.
+
+::: {.notes}
+27-29 min · 2 minutter.
+Forudsiger vi for kategori 3, indgår beta3, men ikke beta2.
+Et prædiktionsinterval for ét nyt individ er bredere end et konfidensinterval
+for den forventede middelværdi ved samme forklarende værdier.
+Undgå ekstrapolation uden for det område, hvor modellen er underbygget.
+En koefficient skal ikke automatisk slettes, fordi dens p-værdi er stor;
+prædiktion ud fra den oplyste model bruger alle modellens angivne led.
+:::
+
+## Formlerne hænger sammen
+
+| Spørgsmål | Beregning |
+|:--|:--|
+| Hvad forventer modellen? | $\hat y=\hat\beta_0+\sum_j\hat\beta_j x_j$ |
+| Hvor langt er observationen fra modellen? | $e_i=y_i-\hat y_i$ |
+| Hvordan vælges koefficienterne? | Mindst mulig $\sum_i e_i^2$ |
+| Hvor langt er koefficienten fra nul? | $t=\hat\beta_j/\mathrm{SE}(\hat\beta_j)$ |
+| Hvor usikkert er estimatet? | $\hat\beta_j\pm t_{\mathrm{krit}}\mathrm{SE}(\hat\beta_j)$ |
+| Mangler et tal i tabellen? | $\hat\beta_j=t\cdot\mathrm{SE}$ eller $\mathrm{SE}=\hat\beta_j/t$ |
+
+**Nu: opgave 1 i ca. 7 min og opgave 2 i ca. 8 min.**  
+Skriv formel, indsættelse og en fortolkning med enhed.
+
+::: {.notes}
+29-30 min · 1 minut.
+I den første række løber summen over alle forklarende led, inklusive
+eventuelle indikatorer; interceptet står særskilt. Notationen x_j er her
+værdierne for den person/profil, vi forudsiger for.
+En beregnet SE skal være positiv. For en ikke-nul koefficient har t og
+Estimate samme fortegn. Ved t=0 kan man ikke finde SE ved at dividere 0 med 0.
+De næste tre slides er opgaver. Stop før modelbesvarelserne, mens der arbejdes.
+:::
+
+## Opgave 1 · fødselsvægt og rygning {.opgave .compact}
+
+Respons: **fødselsvægt i gram**. Rygning: 1 = ingen, 2 = 1-10, 3 = 11+ cigaretter/dag. Alkohol måles i genstande/uge. Den additive model giver:
+
+| Led | Estimate | Std. Error | t value | p-værdi |
+|:--|--:|--:|--:|--:|
+| Intercept | 3613.623 | 7.108 | 508.372 | < 0.001 |
+| Rygning 2 | −127.377 | 15.757 | ? | ? |
+| Rygning 3 | −194.897 | 17.519 | −11.125 | < 0.001 |
+| Alkohol | 1.045 | 6.075 | 0.172 | 0.863 |
+
+1. Angiv analysetype, skriv modellen, og forklar intercept og rygekoefficienter.
+2. Beregn den manglende t-værdi og et **tilnærmet 95 % KI** for rygning 2. Brug 1,96 som kritisk værdi. Kan $H_0$ forkastes med denne tilnærmelse?
+3. Beregn forventet fødselsvægt ved **20 cigaretter/dag og 16 genstande/uge**.
+4. Hvad kan vi konkludere om alkohol ud fra estimat, SE og p-værdi?
+
+::: {.notes}
+Arbejdstid: cirka 7 minutter. Taleren viser ikke modelbesvarelsen endnu.
+Tallene er fra kildens fødselsvægtsopgave. Punktummer i tabeller er
+decimaltegn som i det oprindelige modeloutput; i brødtekst bruges dansk komma.
+n/frihedsgrader er ikke oplyst, så der efterspørges en normaltilnærmelse,
+ikke et eksakt t-interval eller en eksakt p-værdi. Formålet med den
+manglende p-celle er at kunne konkludere uden at beregne en eksakt p-værdi.
+En prædiktion for det givne alkoholindtag er en regneøvelse ud fra modellen.
+:::
+
+## Opgave 2 · fedme og blodtryk {.opgave .compact}
+
+**102 personer**, alle indgår i modellen. Respons: systolisk blodtryk (mmHg). Køn: 0 = mand, 1 = kvinde. Fedmegrad = vægt/idealvægt; **1,2 betyder 120 %**.
+
+| Led | Estimate | Std. Error | t value |
+|:--|--:|--:|--:|
+| Intercept | 93.287 | 8.937 | 10.438 |
+| Kvinde (reference: mand) | −7.730 | 3.715 | ? |
+| Fedmegrad | ? | 7.172 | 4.049 |
+
+Ujusteret middelblodtryk: **mænd 127,95**, **kvinder 126,31** mmHg.
+
+1. Beregn de to manglende tal, og skriv den estimerede model.
+2. Fortolk kønskoefficienten og en **stigning på 0,1 i fedmegrad**.
+3. Beregn 95 % KI for kønskoefficienten. Brug $t_{\mathrm{krit}}=1{,}984$; forklar antallet af frihedsgrader.
+4. Sammenlign den ujusterede kønsforskel med den justerede. Sammenligner de det samme?
+
+::: {.notes}
+Arbejdstid: cirka 8 minutter. Tabellens køns- og fedmekoefficienter er
+fra kilden. Det præciseres, at alle 102 observationer indgår, så df=99.
+Den rekonstruerede fedmekoefficient er omtrentlig, fordi SE og t er afrundede.
+Opgaven skal ikke udvides til referenceinterval eller en to-sample t-test;
+fokus er at bruge regressionsmodellen og forstå justering.
+:::
+
+## Opgave 3 · hoppemålinger (valgfri) {.opgave .compact}
+
+**249 børn.** Respons: $\text{diff}=\text{hop på højre ben}-\text{hop på venstre ben}$ i cm. En lineær model bruger køn som eneste forklarende variabel, med **drenge som reference**.
+
+| Led | Estimate | Std. Error | t value | p-værdi |
+|:--|--:|--:|--:|--:|
+| Intercept | −3.775 | 3.471 | −1.087 | 0.27795 |
+| Pige | 16.283 | 4.714 | 3.454 | 0.00065 |
+
+1. Hvilken analyse er det? Beregn forventet højre-minus-venstre-forskel for drenge og for piger.
+2. Fortolk koefficienten 16,283, og beregn dens 95 % KI. Brug $t_{\mathrm{krit}}=1{,}970$ og 247 frihedsgrader.
+3. Hvilken nulhypotese tester p = 0,00065? Tester den, om pigernes middelværdi af diff er nul?
+
+::: {.notes}
+Valgfri ekstraopgave, cirka 5-7 minutter ud over de 15 minutter til opgave 1 og 2.
+Den enkelte diff udnytter de to målinger inden for barnet; regressionen
+sammenligner derefter disse differenser mellem køn. Der er én forklarende
+variabel: dette er simpel lineær regression med en binær indikator.
+Den valgfrie opgave træner forskellen mellem et koefficientestimat og en
+sum af koefficienter, samt hvilken hypotese en given p-værdi vedrører.
+:::
+
+## Modelbesvarelser · fælles diskussion {.svar}
+
+**Før tallene vises: lad en gruppe forklare sin fremgangsmåde.**
+
+1. Hvilken størrelse ville I beregne?
+2. Hvilken formel brugte I, og hvorfor?
+3. Hvad betyder resultatet i ord og med enhed?
+
+::: {.notes}
+Forslag: opgave 1 i 5 min, opgave 2 i 5 min. De fire følgende svarslides
+er støtte for samtalen og skal ikke genforelæses som en ny teoriblok.
+Hold gerne et øjebliks pause før hver besvarelse, så de studerende kan
+formulere fortolkningen. Den valgfrie opgave kræver ekstra tid.
+:::
+
+## Model 1 · model, test og interval {.svar .compact}
+
+**Multipel lineær regression** med kontinuert respons, to rygeindikatorer og numerisk alkoholindtag $a$:
+
+$$\hat y=3613{,}623-127{,}377 I_2-194{,}897 I_3+1{,}045a$$
+
+- Intercept: **3613,6 g** ved ingen rygning og intet alkoholindtag.
+- Rygning 2 og 3: henholdsvis **127,4 g og 194,9 g lavere** forventet fødselsvægt end referencekategorien, ved samme alkoholindtag.
+
+$$t=\frac{-127{,}377}{15{,}757}=-8{,}084$$
+
+$$95\%\text{-KI}\approx-127{,}377\pm1{,}96\cdot15{,}757
+=[-158{,}3;\,-96{,}5]\text{ g}$$
+
+**Nul er uden for intervallet:** forkast $H_0$ med den angivne tilnærmelse.
+
+::: {.notes}
+Fælles diskussion, opgave 1, første af to svarslides.
+Spørg: Hvorfor er koefficienten for kategori 3 ikke summen af de to
+rygekoefficienter? Fordi begge er forskelle fra den samme referencekategori.
+Et negativt interval er ikke en negativ fødselsvægt: det er et interval
+for en forskel i forventet fødselsvægt.
+Her beskrives associationer under modellen, ikke dokumenterede årsagsvirkninger.
+:::
+
+## Model 1 · prædiktion og alkohol {.svar .compact}
+
+**20 cigaretter/dag:** kategori 3, så $I_2=0$ og $I_3=1$.
+
+$$
+\hat y=3613{,}623-194{,}897+1{,}045\cdot16
+=3435{,}446\text{ g}\approx3435\text{ g}
+$$
+
+**Alkohol:** Estimatet er 1,045 g højere forventet fødselsvægt pr. ekstra genstand/uge, ved samme rygekategori.
+
+$$95\%\text{-KI}\approx1{,}045\pm1{,}96\cdot6{,}075
+=[-10{,}9;\,13{,}0]\text{ g pr. genstand/uge}$$
+
+Ved **p = 0,863** kan $H_0:\beta_a=0$ ikke forkastes. Intervallet viser, at data er forenelige med både negative og positive koefficienter.
+
+::: {.cue}
+Diskutér: Hvorfor er »ingen statistisk sikker sammenhæng« forskelligt fra »ingen sammenhæng«?
+:::
+
+::: {.notes}
+Fælles diskussion, opgave 1, anden svarslide.
+
+**Svar på diskussionsspørgsmålet:**
+»Ingen statistisk sikker sammenhæng« betyder her, at data ikke giver
+tilstrækkelig evidens til at forkaste H0 om en alkoholkoefficient på nul
+ved 5 %-niveauet. Det fastslår ikke, at den sande koefficient er nul.
+
+I denne model er estimatet 1,045 g pr. ekstra genstand om ugen, men SE er
+6,075. Det tilnærmede 95 % KI går fra -10,9 til 13,0 g pr. ekstra genstand
+om ugen. Intervallet omfatter både nul, negative og positive sammenhænge.
+Vi kan derfor hverken påvise en sammenhæng eller ud fra dette test
+konkludere, at en sammenhæng er fraværende. Den store p-værdi er ikke
+et bevis for, at alkohol er uden betydning.
+
+**Øvrige noter:**
+KI for alkohol er ekstra støtte til fortolkningen, selv om opgaven kun
+krævede en konklusion ud fra estimat, SE og p. Vis det kort.
+En stor p-værdi beviser ikke en nuleffekt eller en klinisk konklusion om alkohol.
+Prædiktionen er den forventede værdi ud fra den givne model; den beskriver
+ikke usikkerheden for ét barn. Alle modellens led anvendes også, når et
+koefficientestimat ikke er statistisk signifikant.
+:::
+
+## Model 2 · udfyldning og fortolkning {.svar .compact}
+
+$$t_{\text{kvinde}}=\frac{-7{,}730}{3{,}715}=-2{,}081$$
+
+$$\hat\beta_{\text{fedme}}=t\cdot\mathrm{SE}=4{,}049\cdot7{,}172
+\approx29{,}039$$
+
+Den estimerede model, hvor $K=1$ for kvinder og 0 for mænd:
+
+$$\widehat{\text{blodtryk}}=93{,}287-7{,}730K+29{,}039\cdot\text{fedmegrad}$$
+
+- **Køn:** Ved samme fedmegrad estimeres kvinders middelblodtryk til at være **7,73 mmHg lavere** end mænds.
+- **Fedmegrad:** En stigning på 0,1 svarer til $0{,}1\cdot29{,}039\approx$ **2,90 mmHg højere** forventet blodtryk, ved samme køn.
+- **Intercept:** Gælder mænd ved fedmegrad 0; begrænset praktisk fortolkning.
+
+::: {.notes}
+Fælles diskussion, opgave 2, første svarslide.
+Koefficienten 29,039 er rekonstrueret fra afrundet output og er derfor
+selv omtrentlig. Her er n=102, og p=3: intercept, køn og fedmegrad.
+Spørg kort: Hvorfor dividerer vi i det ene tilfælde og ganger i det andet?
+Begge beregninger kommer fra samme ligning: t=Estimate/Std. Error.
+:::
+
+## Model 2 · KI og betydningen af justering {.svar .compact}
+
+$$\mathrm{df}=n-p=102-3=99$$
+
+$$95\%\text{-KI}=-7{,}730\pm1{,}984\cdot3{,}715
+\approx[-15{,}10;\,-0{,}36]\text{ mmHg}$$
+
+Nul er uden for intervallet: **kønskoefficienten er signifikant på 5 %-niveauet**.
+
+| Sammenligning: kvinder minus mænd | Estimeret forskel |
+|:--|--:|
+| Ujusteret: $126{,}31-127{,}95$ | −1,64 mmHg |
+| Justeret: ved samme fedmegrad | −7,73 mmHg |
+
+Forskellig fordeling af fedmegrad mellem kønnene kan være med til at forklare forskellen mellem resultaterne.
+
+::: {.cue}
+Diskutér: Hvilket spørgsmål besvarer den ujusterede forskel, og hvilket besvarer koefficienten?
+:::
+
+::: {.notes}
+Fælles diskussion, opgave 2, anden svarslide.
+
+**Svar på diskussionsspørgsmålet:**
+Den ujusterede forskel besvarer: »Hvor stor er forskellen i middelblodtryk
+mellem kvinderne og mændene i datasættet, som grupperne faktisk ser ud?«
+Her sammenlignes 126,31 med 127,95 mmHg, altså en forskel på -1,64 mmHg.
+Grupperne kan samtidig have forskellig fordeling af fedmegrad.
+
+Kønskoefficienten besvarer: »Hvor stor forskel i forventet blodtryk
+beskriver modellen mellem en kvinde og en mand med samme fedmegrad?«
+Denne justerede forskel er -7,73 mmHg. For eksempel giver modellen ved
+fedmegrad 1,2 cirka 128,13 mmHg for mænd og 120,40 mmHg for kvinder:
+forskellen er fortsat -7,73 mmHg.
+
+De to resultater besvarer forskellige spørgsmål. De er derfor ikke i
+modstrid med hinanden. At forskellen ændrer sig efter justering kan
+hænge sammen med, at fedmegrad både er forbundet med blodtryk og
+fordeler sig forskelligt mellem kønnene. Justeringen gælder fedmegrad
+i denne model; den tager ikke automatisk højde for andre forhold.
+
+**Øvrige noter:**
+Vi kan ikke ud fra forskellen i de to estimater alene dokumentere en
+bestemt kausal forklaring. Kald det eventuelt et eksempel på betydningen
+af justering og mulig confounding, ikke et bevis for årsag og virkning.
+Med de afrundede koefficienter giver den eksakte t-fordeling cirka p=0,040.
+Det er den øvre KI-grænse på -0,36, der ligger tæt på nul.
+:::
+
+## Model 3 · hoppemålinger (valgfri) {.svar .compact}
+
+**Simpel lineær regression** med en binær forklarende variabel:
+
+$$\widehat{\text{diff}}=-3{,}775+16{,}283 I_{\text{pige}}$$
+
+| Størrelse | Estimat |
+|:--|--:|
+| Drenge: forventet højre-minus-venstre-forskel | −3,775 cm |
+| Piger: $-3{,}775+16{,}283$ | 12,508 cm |
+| Piger minus drenge: forskel mellem disse middelværdier | 16,283 cm |
+
+$$95\%\text{-KI for kønsforskellen}=16{,}283\pm1{,}970\cdot4{,}714
+\approx[7{,}00;\,25{,}57]\text{ cm}$$
+
+**p = 0,00065** tester $H_0:\beta_{\text{pige}}=0$: samme forventede diff for kønnene. Test af **pigernes** middelværdi lig nul vedrører i stedet $\beta_0+\beta_{\text{pige}}$.
+
+::: {.notes}
+Ekstra diskussion, hvis opgave 3 er brugt.
+Den viste p-værdi gælder forskellen mellem kønnene, ikke pigernes eget
+gennemsnit af diff. Et test af summen kræver SE på summen, hvor
+kovariansen mellem koefficientestimaterne indgår. Man må ikke bare
+overføre p-værdien for kønskoefficienten til pigernes middelværdi.
+I denne særlige to-gruppe-model kan den nødvendige kovarians udledes af
+modelstrukturen, men den udledning er ikke en del af opgaven.
+249 børn giver 247 frihedsgrader, fordi to koefficienter er estimeret.
+:::
+
+## Bilag · sådan læses en outputtabel {.compact}
+
+| Kolonne | Hvad er det? | Forbindelse til teorien |
+|:--|:--|:--|
+| Estimate | Estimeret koefficient | $\hat\beta_j$ |
+| Std. Error | Standardfejl på koefficienten | $\mathrm{SE}(\hat\beta_j)$ |
+| t value | Teststørrelse for $H_0:\beta_j=0$ | $\hat\beta_j/\mathrm{SE}(\hat\beta_j)$ |
+| Pr(>\|t\|) | Tosidet p-værdi | Sandsynlighed i begge t-fordelingens haler |
+
+**En besvarelse skal fortælle:** Hvem eller hvad sammenlignes? Hvor stor er forskellen? I hvilken enhed? Hvad holdes fast? Hvor usikkert er estimatet?
+
+::: {.notes}
+Opslag; ikke et ekstra punkt i teoriblokkens 30 minutter.
+Den lodrette streg i p-kolonnens navn betyder absolutværdi, ikke en
+ensidet test. Interceptets test undersøger en middelværdi ved nulværdier
+og referencekategorier; den er ofte ikke det videnskabelige hovedspørgsmål.
+:::
+
+## Bilag · modellens øvrige størrelser {.compact}
+
+Med $\mathrm{RSS}=\sum_i e_i^2$ og $\mathrm{TSS}=\sum_i(y_i-\bar y)^2$:
+
+| Størrelse | Formel eller betydning |
+|:--|:--|
+| Residual standard error | $s=\sqrt{\mathrm{RSS}/(n-p)}$: spredning omkring modellen |
+| Frihedsgrader | $n-p$: observationer minus estimerede koefficienter |
+| $R^2$ | $1-\mathrm{RSS}/\mathrm{TSS}$: andel af stikprøvens variation i $Y$, modellen beskriver |
+| F-test | Tester samlet, om alle koefficienter ud over interceptet er nul |
+
+For modeller med intercept og variation i $Y$ ligger $R^2$ mellem 0 og 1. Et højt $R^2$ dokumenterer hverken årsagssammenhæng eller korrekte modelantagelser.
+
+::: {.notes}
+Valgfrit opslag, hvis de studerende møder et fuldt modeloutput.
+R2 er defineret her for uvægtet OLS med intercept. Højt R2 er ikke et krav
+for en relevant koefficientanalyse. Adjusted R-squared korrigerer R2 for
+antallet af estimerede led og gennemgås ikke i kerneforløbet.
+F-testen sammenligner med modellen, der kun indeholder intercept.
+:::
+
+## Bilag · R som kontrol bagefter {.compact}
+
+Forudsætning: datasættet hedder `data` og indeholder `weight`, `smoke` og `alco` med kodningen fra opgave 1.
+
+```r
+model <- lm(weight ~ factor(smoke) + alco, data = data)
+summary(model)
+confint(model)
+predict(model, newdata = data.frame(smoke = 3, alco = 16))
+```
+
+- `lm()` finder koefficienterne ved mindste kvadrater.
+- `factor(smoke)` giver kategori 1 som reference ved den sædvanlige kodning.
+- `summary()` viser koefficienter, SE, t-værdier og p-værdier.
+- `confint()` bruger t-fordelingen for en `lm`-model.
+- `predict()` indsætter værdierne i den estimerede model.
+
+::: {.notes}
+Valgfrit bilag. Der køres ingen kode i teoriblokken eller som led i opgaverne.
+Kodeblokken er en almindelig kodeblok og evalueres ikke ved rendering.
+Eksemplet forudsætter smoke kodet numerisk 1, 2, 3, at alle tre niveauer
+findes, og R's sædvanlige treatment-kontraster for uordnede faktorer.
+Funktionerne og argumenterne er kontrolleret i den officielle R-dokumentation.
+:::
+

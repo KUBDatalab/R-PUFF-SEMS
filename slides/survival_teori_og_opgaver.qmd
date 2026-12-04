@@ -1,0 +1,2327 @@
+---
+title: "Overlevelsesanalyse"
+subtitle: "Begreber, opgaver og diskussion på 30 minutter"
+lang: da
+format:
+  revealjs:
+    theme: simple
+    slide-number: "c/t"
+    width: 1280
+    height: 800
+    margin: 0.06
+    center: false
+    transition: none
+    html-math-method: mathjax
+    embed-resources: true
+    footer: "KUB Datalab · PUFF/SEMS"
+    include-in-header:
+      text: |
+        <style>
+        :root { --r-main-font: Arial, sans-serif; --r-heading-font: Arial, sans-serif;
+          --r-main-font-size: 30px; --r-main-color: #182b36; --r-heading-color: #103f51;
+          --r-link-color: #14657a; --r-heading-text-transform: none; }
+        .reveal { font-size: 30px; }
+        .reveal h1 { font-size: 2.15em; }
+        .reveal h2 { font-size: 1.42em; margin-bottom: .48em; }
+        .reveal p { margin: .4em 0; }
+        .reveal li { margin-bottom: .23em; }
+        .reveal table { font-size: .83em; margin: .5em auto; width: 100%; }
+        .reveal table th, .reveal table td { padding: .23em .4em; }
+        .reveal table thead { color: #103f51; }
+        .reveal .compact { font-size: .85em; }
+        .reveal .compact table { font-size: .94em; }
+        .reveal .cue { border-left: 5px solid #bc722d; padding: .2em .6em;
+          background: #f7f2eb; margin-top: .65em; }
+        .reveal .opgave h2 { color: #85501f; }
+        .reveal .svar h2 { color: #20694d; }
+        .reveal .columns { display: flex; gap: 1.2em; align-items: flex-start; }
+        .reveal .column { flex: 1; min-width: 0; }
+        .reveal .figure-inline svg { width: 100%; height: auto; max-height: 440px; }
+        .reveal pre { font-size: .66em; width: 100%; box-shadow: none; }
+        .reveal .slide-number { font-size: 16px; }
+        .reveal .footer { font-size: 16px; }
+        </style>
+---
+
+## Hvad skal vi kunne på 30 minutter?
+
+<!--
+UNDERVISER
+Selvstændig, forkortet version med udgangspunkt i slides/survival.qmd i
+KUBDatalab/R-PUFF-SEMS. Kildens blob-SHA:
+b0adae4a5b9292e361138f9f764223d6c3a5f906 (hentet 4. december 2026).
+https://github.com/KUBDatalab/R-PUFF-SEMS/blob/main/slides/survival.qmd
+
+30 MINUTTER I ALT:
+0-16 min: teori, 9 indholdsslides.
+16-24 min: to opgaver, 4 min til hver, én slide pr. opgave.
+24-30 min: modelbesvarelser og diskussion, 3 min til hver opgave.
+Åbningen med titelsliden indgår i det første minut, ikke som ekstra tid.
+Talernoter: tryk S. Svar på begge diskussionsspørgsmål står ved svarslides.
+De to bilag er opslag efter undervisningen og indgår ikke i tiden.
+
+DATA OG BEREGNINGER
+Lung-kurverne er genberegnet fra NCCTG-data: 228 patienter, 165 dødsfald.
+Datasættet ligger i survival-pakkens cancer.rda og er dokumenteret som lung.
+CSV-kopi: https://github.com/vincentarelbundock/Rdatasets/blob/master/csv/survival/cancer.csv
+Der er 138 mænd med 112 dødsfald og 90 kvinder med 53 dødsfald.
+KM-kurverne er beregnet som produkt af (1-d_j/n_j), med log-transformerede
+punktvise 95 % KI baseret på Greenwood-variansen. Censur vises med +.
+Medianer: 270 og 426 dage. S(365): 0.3360878 og 0.5264630.
+Cox-resultatet er kontrolleret med Efron-håndtering af ties.
+Opgavens HR/KI bruger de viste afrundede koefficienter: -0.5310, SE=0.1672.
+Transplantationsopgavens tabel og estimater er fra kilden.
+
+FAGLIGE PRÆCISERINGER
+Hazard er en øjeblikkelig rate, ikke en sandsynlighed. HR=0.20 ville
+betyde 80 %, ikke 20 %, lavere hazard. PH antager et konstant forhold
+mellem hazards, ikke en konstant baseline-hazard. Log-rank er et test
+uden et HR-estimat. En stor p-værdi beviser ikke, at kurverne er identiske.
+Transplantationsstatus må ikke bruge fremtidig information som baseline.
+Konkurrerende hændelser er ikke automatisk harmløs højrecensurering.
+
+Faglig kontrol: officiel survival-dokumentation og pakkens timedep-vignette.
+https://stat.ethz.ch/R-manual/R-patched/library/survival/html/lung.html
+https://stat.ethz.ch/R-manual/R-patched/library/survival/html/Surv.html
+https://stat.ethz.ch/R-manual/R-patched/library/survival/html/survfit.html
+https://stat.ethz.ch/R-manual/R-patched/library/survival/html/survdiff.html
+https://stat.ethz.ch/R-manual/R-patched/library/survival/html/coxph.html
+https://stat.ethz.ch/R-manual/R-patched/library/survival/doc/timedep.pdf
+
+Ingen eksterne billeder, CSS-filer, R-pakker eller webR-udvidelse kræves
+ved rendering. R-koden i bilaget vises som tekst og evalueres ikke.
+Render med: quarto render survival_teori_og_opgaver.qmd
+-->
+
+1. Beskrive **hændelse, starttid og censurering**.
+2. Aflæse og forklare **Kaplan–Meier-kurver**.
+3. Fortolke **log-rank-test og Cox-regressionens HR**.
+4. Genkende en central fejlkilde: **immortal time bias**.
+
+::: {.cue}
+**16 min teori → 8 min opgaver → 6 min gennemgang og diskussion.**
+:::
+
+::: {.notes}
+0-1 min · 1 minut.
+Tiden gælder hele forløbet. Gå direkte videre fra opgaverne til de to
+modelbesvarelser; der er ikke en ekstra opsamlingsblok bagefter.
+De studerende skal bruge lommeregner, men ingen R. Regnearbejdet er
+begrænset til én HR og ét tilhørende konfidensinterval.
+:::
+
+## Hændelse, starttid og data · to eksempler {.compact}
+
+**Overlevelsesanalyse undersøger tid til en defineret hændelse.** Her er hændelsen død.
+
+| | Lungekræft | Hjertetransplantation |
+|:--|:--|:--|
+| Personer | 228 patienter med fremskreden lungekræft | 103 patienter med svær hjertesygdom |
+| Tid måles fra | Opfølgningens start | Optagelse på venteliste |
+| Forklarende oplysninger | Køn, eventuelt alder | Tidligere bypassoperation og transplantation under opfølgningen |
+
+For hver patient skal vi kende **observeret tid** og **om hændelsen indtraf**.
+
+**Starttidens definition skal være fælles. Kalenderdatoerne må gerne være forskellige.**
+
+::: {.notes}
+1-2 min · 1 minut.
+Introducer situationerne før formlerne. Begge er fra kilden.
+Lung-dataenes time er opfølgningstid i dage. Vi angiver ikke en mere
+specifik klinisk startdato, som ikke er oplyst i opgaven.
+I transplantationsopgaven er det eksplicit ventelisteoptagelse, der er t=0.
+surgery angiver bypass før inklusion. transplant fortæller derimod,
+om en transplantation bliver foretaget under den senere opfølgning.
+:::
+
+## Censurering og risikosæt {.compact}
+
+| Hvad ved vi om hændelsestiden $T$? | Betegnelse |
+|:--|:--|
+| Hændelsesfri ved sidste kontakt på dag $c$: $T>c$ | **Højrecensurering** |
+| Hændelsen skete før første observation | Venstrecensurering |
+| Hændelsen skete mellem to observationer | Intervalcensurering |
+
+**Risikosættet lige før $t$:** patienter, der stadig følges og endnu ikke har haft hændelsen.
+
+- Højrecensurerede bidrager med information **frem til censurering**.
+- Både hændelser og censurering reducerer det senere risikosæt.
+
+::: {.cue}
+Vi antager, at censureringen ikke giver ekstra information om den fremtidige hændelsestid blandt sammenlignelige patienter.
+:::
+
+::: {.notes}
+2-5 min · 3 minutter.
+Eksempel: En patient er i live ved sidste kontakt efter 300 dage. Vi ved,
+at T>300, ikke at patienten aldrig dør. Patienten skal ikke slettes.
+Administrativ afslutning af opfølgning giver også højrecensurering.
+Hovedmetoderne her anvendes på højrecensurerede data. Venstre- og
+intervalcensurering kræver tilpassede metoder; de tre typer må ikke
+blandes i den almindelige højrecensurerede KM/Cox-analyse.
+Hvis hændelsen defineres som smitte, kan et negativt og senere positivt
+testresultat give intervalcensurering. Hvis hændelsen i stedet defineres
+som første positive test, kender vi selve testtidspunktet.
+For de viste kurver kræves passende uafhængighed mellem censurering og
+hændelsestid inden for grupperne. For regression vurderes antagelsen
+givet de forklarende oplysninger. Særligt syge, der forsvinder, kan give bias.
+Her er hændelsen død uanset årsag. Ved andre hændelsesdefinitioner kan
+konkurrerende hændelser kræve en anden analyse; de er ikke automatisk
+harmløs censur. Det er ikke en særskilt øvelse i dette korte forløb.
+:::
+
+## Overlevelse og hazard er forskellige størrelser {.compact}
+
+| Størrelse | Betydning |
+|:--|:--|
+| $S(t)=P(T>t)$ | Sandsynligheden for stadig at være hændelsesfri efter tid $t$ |
+| $h(t)$, hazard | Øjeblikkelig hændelsesrate omkring $t$, blandt dem der stadig er hændelsesfri |
+
+For et meget kort tidsrum $\Delta t$:
+
+$$P(t\le T<t+\Delta t\mid T\ge t)\approx h(t)\,\Delta t$$
+
+**Overlevelse er en sandsynlighed. Hazard er en rate pr. tidsenhed.**
+
+En sammenligning af hazards er derfor ikke det samme som en sammenligning af fx risikoen for død inden for ét år.
+
+::: {.notes}
+5-7 min · 2 minutter.
+T er den sande tid til hændelsen. Hvis S(365)=0,60, er den estimerede
+etårsoverlevelse 60 %, og risikoen for død inden da er 40 % ved død som udfald.
+Hazard betinger på, at personen stadig er hændelsesfri på det pågældende
+tidspunkt. Den har enhed fx pr. dag og er ikke begrænset til 0-1.
+Approksimationen h(t)*Delta t gælder et kort tidsrum; den kan ikke
+ukritisk bruges som risikoen over et helt år.
+Den matematiske forbindelse S(t)=exp(-integralet af h) findes i bilaget.
+:::
+
+## Kaplan–Meier · trin for trin {.compact}
+
+$$\hat S(t)=\prod_{t_j\le t}\left(1-\frac{d_j}{n_j}\right)$$
+
+:::: {.columns}
+::: {.column style="flex: 1.15;"}
+```{=html}
+<div class="figure-inline">
+<svg role="img" aria-label="Konstrueret Kaplan-Meier-kurve med hændelser dag 2, 5 og 7 samt højrecensurering dag 3, 8 og 9. Medianen er 7 dage." xmlns:xlink="http://www.w3.org/1999/xlink" width="453.6pt" height="288pt" viewBox="0 0 453.6 288" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T11:47:03.700808</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 288 
+L 453.6 288 
+L 453.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 59.69 238.12 
+L 440.64 238.12 
+L 440.64 12.96 
+L 59.69 12.96 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="ma72a4b39f9" d="M 0 0 
+L 0 3.5 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#ma72a4b39f9" x="59.69" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="59.69" y="254.238125" transform="rotate(-0 59.69 254.238125)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#ma72a4b39f9" x="139.89" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="139.89" y="254.238125" transform="rotate(-0 139.89 254.238125)">2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#ma72a4b39f9" x="179.99" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="179.99" y="254.238125" transform="rotate(-0 179.99 254.238125)">3</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#ma72a4b39f9" x="260.19" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="260.19" y="254.238125" transform="rotate(-0 260.19 254.238125)">5</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#ma72a4b39f9" x="340.39" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="340.39" y="254.238125" transform="rotate(-0 340.39 254.238125)">7</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#ma72a4b39f9" x="420.59" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="420.59" y="254.238125" transform="rotate(-0 420.59 254.238125)">9</text>
+     </g>
+    </g>
+    <g id="text_7">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle" x="250.165" y="269.851875" transform="rotate(-0 250.165 269.851875)">Tid (dage)</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <defs>
+       <path id="m43ccea5254" d="M 0 0 
+L -3.5 0 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m43ccea5254" x="59.69" y="238.12" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="52.69" y="242.679062" transform="rotate(-0 52.69 242.679062)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m43ccea5254" x="59.69" y="184.510476" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="52.69" y="189.069539" transform="rotate(-0 52.69 189.069539)">25</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m43ccea5254" x="59.69" y="130.900952" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="52.69" y="135.460015" transform="rotate(-0 52.69 135.460015)">50</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m43ccea5254" x="59.69" y="77.291429" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="52.69" y="81.850491" transform="rotate(-0 52.69 81.850491)">75</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m43ccea5254" x="59.69" y="23.681905" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_12">
+      <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="52.69" y="28.240967" transform="rotate(-0 52.69 28.240967)">100</text>
+     </g>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle" x="23.289375" y="125.54" transform="rotate(-90 23.289375 125.54)">Overlevelse (%)</text>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <path d="M 59.69 23.681905 
+L 139.89 23.681905 
+L 139.89 59.421587 
+L 260.19 59.421587 
+L 260.19 104.09619 
+L 340.39 104.09619 
+L 340.39 148.770794 
+L 420.59 148.770794 
+L 420.59 148.770794 
+" clip-path="url(#p997b9e0203)" style="fill: none; stroke: #14576e; stroke-width: 2.7; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 59.69 130.900952 
+L 440.64 130.900952 
+" clip-path="url(#p997b9e0203)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #aebec6"/>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 340.39 238.12 
+L 340.39 130.900952 
+" clip-path="url(#p997b9e0203)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #aebec6"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 59.69 238.12 
+L 59.69 12.96 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 59.69 238.12 
+L 440.64 238.12 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m2a3553e314" d="M -4.743416 0 
+L 4.743416 0 
+M 0 4.743416 
+L 0 -4.743416 
+" style="stroke: #a15525; stroke-width: 2"/>
+    </defs>
+    <g clip-path="url(#p997b9e0203)">
+     <use xlink:href="#m2a3553e314" x="179.99" y="59.421587" style="fill: #a15525; stroke: #a15525; stroke-width: 2"/>
+     <use xlink:href="#m2a3553e314" x="380.49" y="148.770794" style="fill: #a15525; stroke: #a15525; stroke-width: 2"/>
+     <use xlink:href="#m2a3553e314" x="420.59" y="148.770794" style="fill: #a15525; stroke: #a15525; stroke-width: 2"/>
+    </g>
+   </g>
+   <g id="legend_1">
+    <g id="patch_5">
+     <path d="M 67.39 232.62 
+L 196.756875 232.62 
+Q 198.956875 232.62 198.956875 230.42 
+L 198.956875 199.228125 
+Q 198.956875 197.028125 196.756875 197.028125 
+L 67.39 197.028125 
+Q 65.19 197.028125 65.19 199.228125 
+L 65.19 230.42 
+Q 65.19 232.62 67.39 232.62 
+z
+" style="fill: #ffffff; opacity: 0.8"/>
+    </g>
+    <g id="line2d_14">
+     <path d="M 69.59 205.936406 
+L 80.59 205.936406 
+L 80.59 205.936406 
+L 91.59 205.936406 
+L 91.59 205.936406 
+" style="fill: none; stroke: #14576e; stroke-width: 2.7; stroke-linecap: square"/>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="100.39" y="209.786406" transform="rotate(-0 100.39 209.786406)">KM: 6 personer</text>
+    </g>
+    <g id="PathCollection_2">
+     <g>
+      <use xlink:href="#m2a3553e314" x="80.59" y="223.044844" style="fill: #a15525; stroke: #a15525; stroke-width: 2"/>
+     </g>
+    </g>
+    <g id="text_15">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="100.39" y="225.932344" transform="rotate(-0 100.39 225.932344)">Højrecensurering</text>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p997b9e0203">
+   <rect x="59.69" y="12.96" width="380.95" height="225.16"/>
+  </clipPath>
+ </defs>
+</svg>
+
+</div>
+```
+:::
+::: {.column}
+$n_j$: antal i risiko lige før hændelsestid $t_j$.  
+$d_j$: antal hændelser på tidspunktet.
+
+- **Hændelse:** kurven falder.
+- **Censurering:** mærke; intet direkte fald.
+- **Median:** første tid med $\hat S(t)\le0{,}5$.
+- **Få i risiko:** vær forsigtig med halen og usikkerheden.
+
+Illustrationen ved dag 5:
+
+$$\hat S(5)=\left(1-\frac16\right)\left(1-\frac14\right)=0{,}625$$
+:::
+::::
+
+::: {.notes}
+7-10 min · 3 minutter.
+Figuren er et konstrueret illustrationseksempel med seks personer,
+ikke et udvalg af lung-data. Hændelser er på dag 2, 5 og 7; der er
+censurering på dag 3, 8 og 9. Før dag 2 er seks i risiko. Efter én
+hændelse og én censurering er fire i risiko lige før dag 5.
+Overlevelsen på dag 5 er 0,625; medianen er 7 dage, hvor S bliver 5/12.
+Produkttegnet betyder, at vi ganger de betingede overlevelsesandele sammen.
+For en kurve med KI skal de også læses. Ved få personer i risiko er
+estimaterne sent i forløbet ofte usikre; en flad hale beviser ikke lav hazard.
+Hvis kurven aldrig når 0,5, er medianen ikke nået i den observerede periode.
+KM beskriver S(t), men giver ikke i sig selv en HR justeret for andre variable.
+:::
+
+## Log-rank · er overlevelsesforløbene forskellige?
+
+**$H_0$:** samme hazard/overlevelsesfunktion i grupperne gennem opfølgningen.
+
+Ved hvert hændelsestidspunkt sammenlignes observerede og forventede hændelser. Under $H_0$ er det forventede antal i gruppe $g$:
+
+$$E_{gj}=d_j\frac{n_{gj}}{n_j}$$
+
+Afvigelserne samles i en teststørrelse, som sammenlignes med en **$\chi^2$-fordeling**. Ved to grupper er der én frihedsgrad.
+
+**Testen giver en p-værdi. Den giver ikke størrelsen af en HR.**
+
+::: {.notes}
+10-11 min · 1 minut.
+n_gj er antal i risiko i gruppe g, n_j er det samlede antal i risiko,
+og d_j er det samlede antal hændelser på tidspunkt j.
+Outputtets Observed og Expected er summer over hændelsestidspunkterne;
+Expected er ikke bare en fordeling efter gruppernes oprindelige størrelser.
+p<0,05 giver evidens mod H0; det dokumenterer ikke en kausal effekt.
+Den viste almindelige gruppesammenligning justerer ikke for andre variable.
+Log-rank har ofte god power ved proportionale hazards. Konstant HR
+under et alternativ er ikke en betingelse for testens gyldighed under H0.
+Ved krydsende kurver kan forskelle ophæve hinanden i testen.
+:::
+
+## Cox-regression · størrelsen af en sammenhæng
+
+$$h(t\mid\mathbf x)=h_0(t)\exp(\beta_1x_1+\cdots+\beta_kx_k)$$
+
+For køn, med $G=0$ for mænd og $G=1$ for kvinder:
+
+$$\mathrm{HR}=\frac{h(t\mid G=1)}{h(t\mid G=0)}
+=\frac{h_0(t)e^{\beta_G}}{h_0(t)}=e^{\beta_G}$$
+
+- $h_0(t)$ er **baseline-hazard** og må gerne ændre sig over tid.
+- **Proportionale hazards:** HR antages konstant over tid i denne model.
+- Med flere forklarende variable fortolkes HR ved **samme værdier af de øvrige variable**.
+
+::: {.notes}
+11-13 min · 2 minutter.
+Baseline er de forklarende leds nulværdier og referencekategorier.
+Vi behøver ikke vælge en bestemt form for h0(t) for at estimere beta.
+Cox sammenligner ved hvert hændelsestidspunkt den, der får hændelsen,
+med de øvrige i risikosættet, ud fra deres forklarende oplysninger på det tidspunkt.
+Estimationen bruger en partiel likelihood; den tekniske beregning er ikke pensum her.
+HR er en ratio af øjeblikkelige rater blandt dem, der stadig er i risiko.
+Fx HR=0,70 betyder 30 % lavere hazard, ikke nødvendigvis 30 % lavere
+risiko for død inden for et bestemt tidsrum. Der kræves yderligere
+information om baselineforløbet for at beregne absolutte sandsynligheder.
+:::
+
+## HR, konfidensinterval og test hænger sammen
+
+$$\widehat{\mathrm{HR}}=e^{\hat\beta},\qquad
+95\%\text{-KI}\approx\exp\{\hat\beta\pm1{,}96\,\mathrm{SE}(\hat\beta)\}$$
+
+$$H_0:\beta=0\quad\Longleftrightarrow\quad\mathrm{HR}=1,
+\qquad z=\frac{\hat\beta}{\mathrm{SE}(\hat\beta)}$$
+
+- Beregn intervallet på koefficientens skala, og eksponentiér **begge grænser**.
+- Et HR-interval uden 1 svarer til et signifikant tosidet 5 %-test med samme normaltilnærmelse.
+- Forklar altid **hændelse, referencegruppe, retning og eventuel justering**.
+
+::: {.notes}
+13-14 min · 1 minut.
+SE er på koefficientens log-HR-skala. Den skal ikke eksponentieres og
+bruges som et symmetrisk usikkerhedsmål omkring HR.
+Vi bruger normaltilnærmelsen til koefficientestimatets fordeling.
+En lille p-værdi siger noget om evidensen mod nulhypotesen, ikke om
+modellens antagelser er opfyldt, eller om sammenhængen er kausal.
+:::
+
+## Tre kontroller før konklusionen {.compact}
+
+| Kontrol | Muligt problem |
+|:--|:--|
+| Hvorfor forsvinder patienter fra opfølgning? | Prognoseafhængig censurering kan skævvride overlevelsen |
+| Er et konstant HR over tid rimeligt? | Krydsende kurver eller ændrede sammenhænge over tid kan udfordre PH-antagelsen |
+| Var eksponeringen kendt ved start? | Fremtidig behandlingsstatus brugt som baseline kan give **immortal time bias** |
+
+En patient kan kun blive transplanteret senere, hvis vedkommende **overlever frem til transplantationen**.
+
+::: {.cue}
+Tid før behandling må ikke tælles som allerede behandlet, blot fordi patienten senere får behandling.
+:::
+
+::: {.notes}
+14-16 min · 2 minutter.
+Ved klassifikation efter »nogensinde transplanteret« er ventetiden før
+transplantation per definition hændelsesfri i den senere behandlede gruppe.
+Hvis denne ventetid regnes som eksponeret fra t=0, indbygges en kunstig
+overlevelsesfordel. Problemet vedrører kodningen af tid og eksponering,
+ikke alene valg af statistisk test.
+En løsning på denne tidsklassifikation er en Cox-model med transplantations-
+status som tidsafhængig kovariat: 0 indtil transplantation, 1 derefter.
+Den samme starttidsdefinition fastholdes; man skal ikke blot starte
+uret forskelligt for behandlingsgruppen og de øvrige patienter.
+Korrekt tidskodning løser ikke automatisk alle andre kilder til confounding.
+:::
+
+## Opgave 1 · lungekræft: kurve og HR {.opgave .compact}
+
+**Hændelse: død. Tid: dage fra opfølgningens start.** 228 patienter. Kurverne viser KM-estimater; skygger er 95 % KI, og + markerer censurering.
+
+:::: {.columns}
+::: {.column style="flex: 1.65;"}
+```{=html}
+<div class="figure-inline">
+<svg role="img" aria-label="Kaplan-Meier-kurver for 138 mænd og 90 kvinder med lungekræft, med punktvise 95 procent konfidensintervaller og antal i risiko ved 0, 200, 365, 600, 800 og 1000 dage." xmlns:xlink="http://www.w3.org/1999/xlink" width="532.8pt" height="334.8pt" viewBox="0 0 532.8 334.8" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T11:47:03.852104</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 334.8 
+L 532.8 334.8 
+L 532.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 85.248 208.177532 
+L 522.144 208.177532 
+L 522.144 6.696 
+L 85.248 6.696 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="FillBetweenPolyCollection_1">
+    <defs>
+     <path id="m3e2a4a45c1" d="M 85.248 -322.235606 
+L 85.248 -322.235606 
+L 89.825006 -322.235606 
+L 89.825006 -313.28233 
+L 90.241097 -313.28233 
+L 90.241097 -311.168401 
+L 90.657189 -311.168401 
+L 90.657189 -307.191908 
+L 91.489371 -307.191908 
+L 91.489371 -305.287784 
+L 96.066377 -305.287784 
+L 96.066377 -303.424425 
+L 97.730743 -303.424425 
+L 97.730743 -301.594764 
+L 98.146834 -301.594764 
+L 98.146834 -299.793642 
+L 107.300846 -299.793642 
+L 107.300846 -296.262251 
+L 107.716937 -296.262251 
+L 107.716937 -294.526515 
+L 109.797394 -294.526515 
+L 109.797394 -292.807972 
+L 110.213486 -292.807972 
+L 110.213486 -291.104995 
+L 112.293943 -291.104995 
+L 112.293943 -287.740491 
+L 114.790491 -287.740491 
+L 114.790491 -286.076821 
+L 118.951406 -286.076821 
+L 118.951406 -284.424354 
+L 121.864046 -284.424354 
+L 121.864046 -281.150142 
+L 123.528411 -281.150142 
+L 123.528411 -279.527167 
+L 123.944503 -279.527167 
+L 123.944503 -277.912909 
+L 124.776686 -277.912909 
+L 124.776686 -276.306911 
+L 128.9376 -276.306911 
+L 128.9376 -274.708761 
+L 129.769783 -274.708761 
+L 129.769783 -273.118092 
+L 131.018057 -273.118092 
+L 131.018057 -271.534569 
+L 133.514606 -271.534569 
+L 133.514606 -269.957889 
+L 134.346789 -269.957889 
+L 134.346789 -268.387777 
+L 139.755977 -268.387777 
+L 139.755977 -266.823979 
+L 140.172069 -266.823979 
+L 140.172069 -263.714427 
+L 141.420343 -263.714427 
+L 141.420343 -262.168266 
+L 144.332983 -262.168266 
+L 144.332983 -260.627604 
+L 145.165166 -260.627604 
+L 145.165166 -259.092275 
+L 146.41344 -259.092275 
+L 146.41344 -257.562126 
+L 150.158263 -257.562126 
+L 150.158263 -254.51681 
+L 153.070903 -254.51681 
+L 153.070903 -249.984451 
+L 154.319177 -249.984451 
+L 154.319177 -248.482729 
+L 155.983543 -248.482729 
+L 155.983543 -246.985381 
+L 157.647909 -246.985381 
+L 157.647909 -246.985381 
+L 158.064 -246.985381 
+L 158.064 -245.474053 
+L 158.480091 -245.474053 
+L 158.480091 -243.967111 
+L 158.896183 -243.967111 
+L 158.896183 -242.464476 
+L 159.728366 -242.464476 
+L 159.728366 -239.471828 
+L 160.144457 -239.471828 
+L 160.144457 -237.981681 
+L 160.560549 -237.981681 
+L 160.560549 -235.013435 
+L 161.392731 -235.013435 
+L 161.392731 -233.535228 
+L 162.224914 -233.535228 
+L 162.224914 -233.535228 
+L 163.473189 -233.535228 
+L 163.473189 -233.535228 
+L 163.88928 -233.535228 
+L 163.88928 -232.020127 
+L 164.721463 -232.020127 
+L 164.721463 -232.020127 
+L 166.80192 -232.020127 
+L 166.80192 -232.020127 
+L 167.218011 -232.020127 
+L 167.218011 -230.465794 
+L 169.298469 -230.465794 
+L 169.298469 -228.893181 
+L 171.378926 -228.893181 
+L 171.378926 -227.325325 
+L 172.6272 -227.325325 
+L 172.6272 -225.762166 
+L 173.459383 -225.762166 
+L 173.459383 -224.20365 
+L 175.955931 -224.20365 
+L 175.955931 -222.649726 
+L 177.204206 -222.649726 
+L 177.204206 -222.649726 
+L 177.620297 -222.649726 
+L 177.620297 -221.075599 
+L 178.036389 -221.075599 
+L 178.036389 -219.480414 
+L 178.868571 -219.480414 
+L 178.868571 -219.480414 
+L 180.532937 -219.480414 
+L 180.532937 -217.835389 
+L 180.949029 -217.835389 
+L 180.949029 -216.195911 
+L 183.861669 -216.195911 
+L 183.861669 -216.195911 
+L 184.693851 -216.195911 
+L 184.693851 -214.53242 
+L 187.606491 -214.53242 
+L 187.606491 -212.874717 
+L 193.01568 -212.874717 
+L 193.01568 -212.874717 
+L 196.344411 -212.874717 
+L 196.344411 -211.19142 
+L 197.176594 -211.19142 
+L 197.176594 -209.514193 
+L 197.592686 -209.514193 
+L 197.592686 -207.842991 
+L 201.337509 -207.842991 
+L 201.337509 -207.842991 
+L 203.001874 -207.842991 
+L 203.001874 -206.14394 
+L 203.417966 -206.14394 
+L 203.417966 -204.451264 
+L 203.834057 -204.451264 
+L 203.834057 -202.728707 
+L 204.250149 -202.728707 
+L 204.250149 -201.012939 
+L 205.082331 -201.012939 
+L 205.082331 -199.303931 
+L 206.330606 -199.303931 
+L 206.330606 -197.601664 
+L 206.746697 -197.601664 
+L 206.746697 -197.601664 
+L 210.075429 -197.601664 
+L 210.075429 -197.601664 
+L 210.49152 -197.601664 
+L 210.49152 -195.823809 
+L 211.323703 -195.823809 
+L 211.323703 -194.008945 
+L 212.571977 -194.008945 
+L 212.571977 -192.154636 
+L 214.236343 -192.154636 
+L 214.236343 -190.309685 
+L 218.397257 -190.309685 
+L 218.397257 -188.474078 
+L 222.14208 -188.474078 
+L 222.14208 -186.647816 
+L 225.470811 -186.647816 
+L 225.470811 -184.830914 
+L 232.128274 -184.830914 
+L 232.128274 -181.225337 
+L 236.289189 -181.225337 
+L 236.289189 -179.436774 
+L 236.70528 -179.436774 
+L 236.70528 -177.657797 
+L 239.61792 -177.657797 
+L 239.61792 -175.888504 
+L 246.275383 -175.888504 
+L 246.275383 -174.129013 
+L 247.523657 -174.129013 
+L 247.523657 -172.37946 
+L 249.188023 -172.37946 
+L 249.188023 -170.640003 
+L 253.348937 -170.640003 
+L 253.348937 -170.640003 
+L 257.09376 -170.640003 
+L 257.09376 -170.640003 
+L 263.335131 -170.640003 
+L 263.335131 -168.769601 
+L 263.751223 -168.769601 
+L 263.751223 -166.912824 
+L 269.160411 -166.912824 
+L 269.160411 -165.069922 
+L 269.992594 -165.069922 
+L 269.992594 -165.069922 
+L 274.5696 -165.069922 
+L 274.5696 -163.154098 
+L 275.401783 -163.154098 
+L 275.401783 -161.255193 
+L 275.817874 -161.255193 
+L 275.817874 -161.255193 
+L 276.650057 -161.255193 
+L 276.650057 -159.271111 
+L 283.723611 -159.271111 
+L 283.723611 -157.308242 
+L 301.199451 -157.308242 
+L 301.199451 -155.367197 
+L 303.279909 -155.367197 
+L 303.279909 -153.44871 
+L 307.024731 -153.44871 
+L 307.024731 -151.55365 
+L 317.427017 -151.55365 
+L 317.427017 -149.68305 
+L 321.17184 -149.68305 
+L 321.17184 -147.838131 
+L 324.08448 -147.838131 
+L 324.08448 -146.020345 
+L 327.829303 -146.020345 
+L 327.829303 -144.23142 
+L 340.312046 -144.23142 
+L 340.312046 -142.473433 
+L 344.889051 -142.473433 
+L 344.889051 -140.748899 
+L 352.794789 -140.748899 
+L 352.794789 -139.060896 
+L 357.787886 -139.060896 
+L 357.787886 -137.413253 
+L 371.934994 -137.413253 
+L 371.934994 -135.810811 
+L 379.42464 -135.810811 
+L 379.42464 -134.259838 
+L 414.37632 -134.259838 
+L 414.37632 -132.768682 
+L 420.617691 -132.768682 
+L 420.617691 -132.768682 
+L 423.946423 -132.768682 
+L 423.946423 -130.993221 
+L 434.7648 -130.993221 
+L 434.7648 -130.993221 
+L 452.656731 -130.993221 
+L 452.656731 -128.757803 
+L 505.500343 -128.757803 
+L 505.500343 -128.757803 
+L 510.49344 -128.757803 
+L 510.49344 -128.757803 
+L 510.49344 -149.478658 
+L 510.49344 -149.478658 
+L 510.49344 -149.478658 
+L 505.500343 -149.478658 
+L 505.500343 -149.478658 
+L 452.656731 -149.478658 
+L 452.656731 -151.746896 
+L 434.7648 -151.746896 
+L 434.7648 -151.746896 
+L 423.946423 -151.746896 
+L 423.946423 -154.53921 
+L 420.617691 -154.53921 
+L 420.617691 -154.53921 
+L 414.37632 -154.53921 
+L 414.37632 -157.201389 
+L 379.42464 -157.201389 
+L 379.42464 -159.820527 
+L 371.934994 -159.820527 
+L 371.934994 -162.399302 
+L 357.787886 -162.399302 
+L 357.787886 -164.940608 
+L 352.794789 -164.940608 
+L 352.794789 -167.447153 
+L 344.889051 -167.447153 
+L 344.889051 -169.921351 
+L 340.312046 -169.921351 
+L 340.312046 -172.365307 
+L 327.829303 -172.365307 
+L 327.829303 -174.78084 
+L 324.08448 -174.78084 
+L 324.08448 -177.169519 
+L 321.17184 -177.169519 
+L 321.17184 -179.532694 
+L 317.427017 -179.532694 
+L 317.427017 -181.871528 
+L 307.024731 -181.871528 
+L 307.024731 -184.187016 
+L 303.279909 -184.187016 
+L 303.279909 -186.480013 
+L 301.199451 -186.480013 
+L 301.199451 -188.751249 
+L 283.723611 -188.751249 
+L 283.723611 -191.001341 
+L 276.650057 -191.001341 
+L 276.650057 -193.23081 
+L 275.817874 -193.23081 
+L 275.817874 -193.23081 
+L 275.401783 -193.23081 
+L 275.401783 -195.378854 
+L 274.5696 -195.378854 
+L 274.5696 -197.510356 
+L 269.992594 -197.510356 
+L 269.992594 -197.510356 
+L 269.160411 -197.510356 
+L 269.160411 -199.571469 
+L 263.751223 -199.571469 
+L 263.751223 -201.618962 
+L 263.335131 -201.618962 
+L 263.335131 -203.653055 
+L 257.09376 -203.653055 
+L 257.09376 -203.653055 
+L 253.348937 -203.653055 
+L 253.348937 -203.653055 
+L 249.188023 -203.653055 
+L 249.188023 -205.582629 
+L 247.523657 -205.582629 
+L 247.523657 -207.50225 
+L 246.275383 -207.50225 
+L 246.275383 -209.412061 
+L 239.61792 -209.412061 
+L 239.61792 -211.31219 
+L 236.70528 -211.31219 
+L 236.70528 -213.202743 
+L 236.289189 -213.202743 
+L 236.289189 -215.083809 
+L 232.128274 -215.083809 
+L 232.128274 -218.81776 
+L 225.470811 -218.81776 
+L 225.470811 -220.670743 
+L 222.14208 -220.670743 
+L 222.14208 -222.514438 
+L 218.397257 -222.514438 
+L 218.397257 -224.348856 
+L 214.236343 -224.348856 
+L 214.236343 -226.173992 
+L 212.571977 -226.173992 
+L 212.571977 -227.989829 
+L 211.323703 -227.989829 
+L 211.323703 -229.767191 
+L 210.49152 -229.767191 
+L 210.49152 -231.508392 
+L 210.075429 -231.508392 
+L 210.075429 -231.508392 
+L 206.746697 -231.508392 
+L 206.746697 -231.508392 
+L 206.330606 -231.508392 
+L 206.330606 -233.190015 
+L 205.082331 -233.190015 
+L 205.082331 -234.864929 
+L 204.250149 -234.864929 
+L 204.250149 -236.533112 
+L 203.834057 -236.533112 
+L 203.834057 -238.194536 
+L 203.417966 -238.194536 
+L 203.417966 -239.826543 
+L 203.001874 -239.826543 
+L 203.001874 -241.452199 
+L 201.337509 -241.452199 
+L 201.337509 -241.452199 
+L 197.592686 -241.452199 
+L 197.592686 -243.050347 
+L 197.176594 -243.050347 
+L 197.176594 -244.64249 
+L 196.344411 -244.64249 
+L 196.344411 -246.228583 
+L 193.01568 -246.228583 
+L 193.01568 -246.228583 
+L 187.606491 -246.228583 
+L 187.606491 -247.789226 
+L 184.693851 -247.789226 
+L 184.693851 -249.344097 
+L 183.861669 -249.344097 
+L 183.861669 -249.344097 
+L 180.949029 -249.344097 
+L 180.949029 -250.874978 
+L 180.532937 -250.874978 
+L 180.532937 -252.400327 
+L 178.868571 -252.400327 
+L 178.868571 -252.400327 
+L 178.036389 -252.400327 
+L 178.036389 -253.886246 
+L 177.620297 -253.886246 
+L 177.620297 -255.351036 
+L 177.204206 -255.351036 
+L 177.204206 -255.351036 
+L 175.955931 -255.351036 
+L 175.955931 -256.795527 
+L 173.459383 -256.795527 
+L 173.459383 -258.235435 
+L 172.6272 -258.235435 
+L 172.6272 -259.670709 
+L 171.378926 -259.670709 
+L 171.378926 -261.101295 
+L 169.298469 -261.101295 
+L 169.298469 -262.527132 
+L 167.218011 -262.527132 
+L 167.218011 -263.934242 
+L 166.80192 -263.934242 
+L 166.80192 -263.934242 
+L 164.721463 -263.934242 
+L 164.721463 -263.934242 
+L 163.88928 -263.934242 
+L 163.88928 -265.310083 
+L 163.473189 -265.310083 
+L 163.473189 -265.310083 
+L 162.224914 -265.310083 
+L 162.224914 -265.310083 
+L 161.392731 -265.310083 
+L 161.392731 -266.656367 
+L 160.560549 -266.656367 
+L 160.560549 -269.33712 
+L 160.144457 -269.33712 
+L 160.144457 -270.671479 
+L 159.728366 -270.671479 
+L 159.728366 -273.32786 
+L 158.896183 -273.32786 
+L 158.896183 -274.649747 
+L 158.480091 -274.649747 
+L 158.480091 -275.967331 
+L 158.064 -275.967331 
+L 158.064 -277.280533 
+L 157.647909 -277.280533 
+L 157.647909 -277.280533 
+L 155.983543 -277.280533 
+L 155.983543 -278.578599 
+L 154.319177 -278.578599 
+L 154.319177 -279.872296 
+L 153.070903 -279.872296 
+L 153.070903 -283.726212 
+L 150.158263 -283.726212 
+L 150.158263 -286.271764 
+L 146.41344 -286.271764 
+L 146.41344 -287.537054 
+L 145.165166 -287.537054 
+L 145.165166 -288.797168 
+L 144.332983 -288.797168 
+L 144.332983 -290.051951 
+L 141.420343 -290.051951 
+L 141.420343 -291.301238 
+L 140.172069 -291.301238 
+L 140.172069 -293.782591 
+L 139.755977 -293.782591 
+L 139.755977 -295.014251 
+L 134.346789 -295.014251 
+L 134.346789 -296.239598 
+L 133.514606 -296.239598 
+L 133.514606 -297.45838 
+L 131.018057 -297.45838 
+L 131.018057 -298.670322 
+L 129.769783 -298.670322 
+L 129.769783 -299.87512 
+L 128.9376 -299.87512 
+L 128.9376 -301.07244 
+L 124.776686 -301.07244 
+L 124.776686 -302.261914 
+L 123.944503 -302.261914 
+L 123.944503 -303.44313 
+L 123.528411 -303.44313 
+L 123.528411 -304.615632 
+L 121.864046 -304.615632 
+L 121.864046 -306.93238 
+L 118.951406 -306.93238 
+L 118.951406 -308.075395 
+L 114.790491 -308.075395 
+L 114.790491 -309.20721 
+L 112.293943 -309.20721 
+L 112.293943 -311.433682 
+L 110.213486 -311.433682 
+L 110.213486 -312.526196 
+L 109.797394 -312.526196 
+L 109.797394 -313.603146 
+L 107.716937 -313.603146 
+L 107.716937 -314.662904 
+L 107.300846 -314.662904 
+L 107.300846 -316.722507 
+L 98.146834 -316.722507 
+L 98.146834 -317.716884 
+L 97.730743 -317.716884 
+L 97.730743 -318.682724 
+L 96.066377 -318.682724 
+L 96.066377 -319.614868 
+L 91.489371 -319.614868 
+L 91.489371 -320.506248 
+L 90.657189 -320.506248 
+L 90.657189 -322.120768 
+L 90.241097 -322.120768 
+L 90.241097 -322.235606 
+L 89.825006 -322.235606 
+L 89.825006 -322.235606 
+L 85.248 -322.235606 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p4610444d4a)">
+     <use xlink:href="#m3e2a4a45c1" x="0" y="334.8" style="fill: #14576e; fill-opacity: 0.12"/>
+    </g>
+   </g>
+   <g id="FillBetweenPolyCollection_2">
+    <defs>
+     <path id="m32ca6bf9d0" d="M 85.248 -322.235606 
+L 85.248 -322.235606 
+L 87.328457 -322.235606 
+L 87.328457 -315.87189 
+L 110.213486 -315.87189 
+L 110.213486 -312.023204 
+L 110.629577 -312.023204 
+L 110.629577 -308.598014 
+L 111.045669 -308.598014 
+L 111.045669 -305.395958 
+L 118.119223 -305.395958 
+L 118.119223 -302.339008 
+L 118.951406 -302.339008 
+L 118.951406 -299.386953 
+L 123.528411 -299.386953 
+L 123.528411 -299.386953 
+L 124.776686 -299.386953 
+L 124.776686 -296.472128 
+L 128.9376 -296.472128 
+L 128.9376 -296.472128 
+L 129.769783 -296.472128 
+L 129.769783 -293.581283 
+L 136.011154 -293.581283 
+L 136.011154 -290.749424 
+L 145.581257 -290.749424 
+L 145.581257 -285.228815 
+L 148.909989 -285.228815 
+L 148.909989 -282.528073 
+L 154.319177 -282.528073 
+L 154.319177 -279.86116 
+L 154.735269 -279.86116 
+L 154.735269 -277.224737 
+L 157.231817 -277.224737 
+L 157.231817 -277.224737 
+L 158.064 -277.224737 
+L 158.064 -277.224737 
+L 158.896183 -277.224737 
+L 158.896183 -277.224737 
+L 160.97664 -277.224737 
+L 160.97664 -274.481789 
+L 162.641006 -274.481789 
+L 162.641006 -271.768629 
+L 165.137554 -271.768629 
+L 165.137554 -271.768629 
+L 165.969737 -271.768629 
+L 165.969737 -269.035003 
+L 168.050194 -269.035003 
+L 168.050194 -266.328082 
+L 168.882377 -266.328082 
+L 168.882377 -260.986964 
+L 169.298469 -260.986964 
+L 169.298469 -260.986964 
+L 169.71456 -260.986964 
+L 169.71456 -260.986964 
+L 171.795017 -260.986964 
+L 171.795017 -258.247462 
+L 173.043291 -258.247462 
+L 173.043291 -258.247462 
+L 178.45248 -258.247462 
+L 178.45248 -258.247462 
+L 179.284663 -258.247462 
+L 179.284663 -255.420299 
+L 183.029486 -255.420299 
+L 183.029486 -255.420299 
+L 184.693851 -255.420299 
+L 184.693851 -252.558887 
+L 185.109943 -252.558887 
+L 185.109943 -252.558887 
+L 186.358217 -252.558887 
+L 186.358217 -252.558887 
+L 187.1904 -252.558887 
+L 187.1904 -249.595914 
+L 190.10304 -249.595914 
+L 190.10304 -249.595914 
+L 195.92832 -249.595914 
+L 195.92832 -249.595914 
+L 196.760503 -249.595914 
+L 196.760503 -246.521134 
+L 197.176594 -246.521134 
+L 197.176594 -246.521134 
+L 198.424869 -246.521134 
+L 198.424869 -246.521134 
+L 200.089234 -246.521134 
+L 200.089234 -246.521134 
+L 203.834057 -246.521134 
+L 203.834057 -243.240073 
+L 206.746697 -243.240073 
+L 206.746697 -243.240073 
+L 207.162789 -243.240073 
+L 207.162789 -239.907337 
+L 208.411063 -239.907337 
+L 208.411063 -239.907337 
+L 212.155886 -239.907337 
+L 212.155886 -236.518239 
+L 214.236343 -236.518239 
+L 214.236343 -233.166844 
+L 216.3168 -233.166844 
+L 216.3168 -233.166844 
+L 223.390354 -233.166844 
+L 223.390354 -233.166844 
+L 226.719086 -233.166844 
+L 226.719086 -229.644377 
+L 228.799543 -229.644377 
+L 228.799543 -226.16299 
+L 230.047817 -226.16299 
+L 230.047817 -222.720611 
+L 230.88 -222.720611 
+L 230.88 -219.315503 
+L 231.296091 -219.315503 
+L 231.296091 -215.946209 
+L 233.376549 -215.946209 
+L 233.376549 -215.946209 
+L 235.457006 -215.946209 
+L 235.457006 -212.48946 
+L 236.289189 -212.48946 
+L 236.289189 -209.070397 
+L 236.70528 -209.070397 
+L 236.70528 -209.070397 
+L 239.61792 -209.070397 
+L 239.61792 -205.551589 
+L 241.698377 -205.551589 
+L 241.698377 -205.551589 
+L 244.194926 -205.551589 
+L 244.194926 -205.551589 
+L 245.027109 -205.551589 
+L 245.027109 -205.551589 
+L 262.502949 -205.551589 
+L 262.502949 -201.580587 
+L 265.415589 -201.580587 
+L 265.415589 -197.669906 
+L 269.992594 -197.669906 
+L 269.992594 -193.817598 
+L 272.489143 -193.817598 
+L 272.489143 -190.022219 
+L 282.059246 -190.022219 
+L 282.059246 -186.282763 
+L 297.87072 -186.282763 
+L 297.87072 -186.282763 
+L 301.615543 -186.282763 
+L 301.615543 -182.119971 
+L 303.279909 -182.119971 
+L 303.279909 -178.038112 
+L 305.360366 -178.038112 
+L 305.360366 -178.038112 
+L 311.185646 -178.038112 
+L 311.185646 -178.038112 
+L 314.098286 -178.038112 
+L 314.098286 -173.369147 
+L 314.514377 -173.369147 
+L 314.514377 -173.369147 
+L 317.843109 -173.369147 
+L 317.843109 -173.369147 
+L 329.90976 -173.369147 
+L 329.90976 -173.369147 
+L 351.962606 -173.369147 
+L 351.962606 -167.234158 
+L 357.371794 -167.234158 
+L 357.371794 -161.411927 
+L 371.102811 -161.411927 
+L 371.102811 -155.889449 
+L 378.592457 -155.889449 
+L 378.592457 -150.664902 
+L 388.16256 -150.664902 
+L 388.16256 -145.747372 
+L 389.410834 -145.747372 
+L 389.410834 -141.158713 
+L 391.0752 -141.158713 
+L 391.0752 -136.938523 
+L 393.155657 -136.938523 
+L 393.155657 -136.938523 
+L 403.557943 -136.938523 
+L 403.557943 -131.645224 
+L 426.859063 -131.645224 
+L 426.859063 -131.645224 
+L 486.776229 -131.645224 
+L 486.776229 -131.645224 
+L 486.776229 -179.375987 
+L 486.776229 -179.375987 
+L 486.776229 -179.375987 
+L 426.859063 -179.375987 
+L 426.859063 -179.375987 
+L 403.557943 -179.375987 
+L 403.557943 -184.413751 
+L 393.155657 -184.413751 
+L 393.155657 -184.413751 
+L 391.0752 -184.413751 
+L 391.0752 -190.705609 
+L 389.410834 -190.705609 
+L 389.410834 -196.761416 
+L 388.16256 -196.761416 
+L 388.16256 -202.563002 
+L 378.592457 -202.563002 
+L 378.592457 -208.103787 
+L 371.102811 -208.103787 
+L 371.102811 -213.377234 
+L 357.371794 -213.377234 
+L 357.371794 -218.372228 
+L 351.962606 -218.372228 
+L 351.962606 -223.069887 
+L 329.90976 -223.069887 
+L 329.90976 -223.069887 
+L 317.843109 -223.069887 
+L 317.843109 -223.069887 
+L 314.514377 -223.069887 
+L 314.514377 -223.069887 
+L 314.098286 -223.069887 
+L 314.098286 -227.286087 
+L 311.185646 -227.286087 
+L 311.185646 -227.286087 
+L 305.360366 -227.286087 
+L 305.360366 -227.286087 
+L 303.279909 -227.286087 
+L 303.279909 -231.176682 
+L 301.615543 -231.176682 
+L 301.615543 -234.988153 
+L 297.87072 -234.988153 
+L 297.87072 -234.988153 
+L 282.059246 -234.988153 
+L 282.059246 -238.539555 
+L 272.489143 -238.539555 
+L 272.489143 -242.035928 
+L 269.992594 -242.035928 
+L 269.992594 -245.476153 
+L 265.415589 -245.476153 
+L 265.415589 -248.858692 
+L 262.502949 -248.858692 
+L 262.502949 -252.181517 
+L 245.027109 -252.181517 
+L 245.027109 -252.181517 
+L 244.194926 -252.181517 
+L 244.194926 -252.181517 
+L 241.698377 -252.181517 
+L 241.698377 -252.181517 
+L 239.61792 -252.181517 
+L 239.61792 -255.255364 
+L 236.70528 -255.255364 
+L 236.70528 -255.255364 
+L 236.289189 -255.255364 
+L 236.289189 -258.230417 
+L 235.457006 -258.230417 
+L 235.457006 -261.168033 
+L 233.376549 -261.168033 
+L 233.376549 -261.168033 
+L 231.296091 -261.168033 
+L 231.296091 -264.016365 
+L 230.88 -264.016365 
+L 230.88 -266.829069 
+L 230.047817 -266.829069 
+L 230.047817 -269.604672 
+L 228.799543 -269.604672 
+L 228.799543 -272.341426 
+L 226.719086 -272.341426 
+L 226.719086 -275.037244 
+L 223.390354 -275.037244 
+L 223.390354 -275.037244 
+L 216.3168 -275.037244 
+L 216.3168 -275.037244 
+L 214.236343 -275.037244 
+L 214.236343 -277.615726 
+L 212.155886 -277.615726 
+L 212.155886 -280.156608 
+L 208.411063 -280.156608 
+L 208.411063 -280.156608 
+L 207.162789 -280.156608 
+L 207.162789 -282.625279 
+L 206.746697 -282.625279 
+L 206.746697 -282.625279 
+L 203.834057 -282.625279 
+L 203.834057 -285.025045 
+L 200.089234 -285.025045 
+L 200.089234 -285.025045 
+L 198.424869 -285.025045 
+L 198.424869 -285.025045 
+L 197.176594 -285.025045 
+L 197.176594 -285.025045 
+L 196.760503 -285.025045 
+L 196.760503 -287.303864 
+L 195.92832 -287.303864 
+L 195.92832 -287.303864 
+L 190.10304 -287.303864 
+L 190.10304 -287.303864 
+L 187.1904 -287.303864 
+L 187.1904 -289.500075 
+L 186.358217 -289.500075 
+L 186.358217 -289.500075 
+L 185.109943 -289.500075 
+L 185.109943 -289.500075 
+L 184.693851 -289.500075 
+L 184.693851 -291.620144 
+L 183.029486 -291.620144 
+L 183.029486 -291.620144 
+L 179.284663 -291.620144 
+L 179.284663 -293.691536 
+L 178.45248 -293.691536 
+L 178.45248 -293.691536 
+L 173.043291 -293.691536 
+L 173.043291 -293.691536 
+L 171.795017 -293.691536 
+L 171.795017 -295.69521 
+L 169.71456 -295.69521 
+L 169.71456 -295.69521 
+L 169.298469 -295.69521 
+L 169.298469 -295.69521 
+L 168.882377 -295.69521 
+L 168.882377 -299.553202 
+L 168.050194 -299.553202 
+L 168.050194 -301.445867 
+L 165.969737 -301.445867 
+L 165.969737 -303.311847 
+L 165.137554 -303.311847 
+L 165.137554 -303.311847 
+L 162.641006 -303.311847 
+L 162.641006 -305.133553 
+L 160.97664 -305.133553 
+L 160.97664 -306.925488 
+L 158.896183 -306.925488 
+L 158.896183 -306.925488 
+L 158.064 -306.925488 
+L 158.064 -306.925488 
+L 157.231817 -306.925488 
+L 157.231817 -306.925488 
+L 154.735269 -306.925488 
+L 154.735269 -308.645006 
+L 154.319177 -308.645006 
+L 154.319177 -310.334048 
+L 148.909989 -310.334048 
+L 148.909989 -311.989273 
+L 145.581257 -311.989273 
+L 145.581257 -315.180633 
+L 136.011154 -315.180633 
+L 136.011154 -316.704775 
+L 129.769783 -316.704775 
+L 129.769783 -318.169943 
+L 128.9376 -318.169943 
+L 128.9376 -318.169943 
+L 124.776686 -318.169943 
+L 124.776686 -319.559291 
+L 123.528411 -319.559291 
+L 123.528411 -319.559291 
+L 118.951406 -319.559291 
+L 118.951406 -320.861376 
+L 118.119223 -320.861376 
+L 118.119223 -322.058576 
+L 111.045669 -322.058576 
+L 111.045669 -322.235606 
+L 110.629577 -322.235606 
+L 110.629577 -322.235606 
+L 110.213486 -322.235606 
+L 110.213486 -322.235606 
+L 87.328457 -322.235606 
+L 87.328457 -322.235606 
+L 85.248 -322.235606 
+z
+"/>
+    </defs>
+    <g clip-path="url(#p4610444d4a)">
+     <use xlink:href="#m32ca6bf9d0" x="0" y="334.8" style="fill: #a15525; fill-opacity: 0.12"/>
+    </g>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="mb995846e06" d="M 0 0 
+L 0 3.5 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#mb995846e06" x="85.248" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="85.248" y="223.535813" transform="rotate(-0 85.248 223.535813)">0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#mb995846e06" x="168.466286" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="168.466286" y="223.535813" transform="rotate(-0 168.466286 223.535813)">200</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#mb995846e06" x="237.121371" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="237.121371" y="223.535813" transform="rotate(-0 237.121371 223.535813)">365</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#mb995846e06" x="334.902857" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="334.902857" y="223.535813" transform="rotate(-0 334.902857 223.535813)">600</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#mb995846e06" x="418.121143" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="418.121143" y="223.535813" transform="rotate(-0 418.121143 223.535813)">800</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_6">
+      <g>
+       <use xlink:href="#mb995846e06" x="501.339429" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="501.339429" y="223.535813" transform="rotate(-0 501.339429 223.535813)">1000</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_7">
+      <defs>
+       <path id="m1ad25120f2" d="M 0 0 
+L -3.5 0 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m1ad25120f2" x="85.248" y="208.177532" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="78.248" y="212.356673" transform="rotate(-0 78.248 212.356673)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m1ad25120f2" x="85.248" y="159.274247" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="78.248" y="163.453388" transform="rotate(-0 78.248 163.453388)">25</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m1ad25120f2" x="85.248" y="110.370963" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="78.248" y="114.550104" transform="rotate(-0 78.248 114.550104)">50</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m1ad25120f2" x="85.248" y="61.467679" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="78.248" y="65.646819" transform="rotate(-0 78.248 65.646819)">75</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_11">
+      <g>
+       <use xlink:href="#m1ad25120f2" x="85.248" y="12.564394" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="78.248" y="16.743535" transform="rotate(-0 78.248 16.743535)">100</text>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle" x="50.756125" y="107.436766" transform="rotate(-90 50.756125 107.436766)">Overlevelse (%)</text>
+    </g>
+   </g>
+   <g id="line2d_12">
+    <path d="M 85.248 12.564394 
+L 89.825006 12.564394 
+L 89.825006 16.816854 
+L 90.241097 16.816854 
+L 90.241097 18.23434 
+L 90.657189 18.23434 
+L 90.657189 21.069313 
+L 91.489371 21.069313 
+L 91.489371 22.4868 
+L 96.066377 22.4868 
+L 96.066377 23.904286 
+L 97.730743 23.904286 
+L 97.730743 25.321773 
+L 98.146834 25.321773 
+L 98.146834 26.739259 
+L 107.300846 26.739259 
+L 107.300846 29.574232 
+L 107.716937 29.574232 
+L 107.716937 30.991719 
+L 109.797394 30.991719 
+L 109.797394 32.409205 
+L 110.213486 32.409205 
+L 110.213486 33.826692 
+L 112.293943 33.826692 
+L 112.293943 36.661665 
+L 114.790491 36.661665 
+L 114.790491 38.079151 
+L 118.951406 38.079151 
+L 118.951406 39.496638 
+L 121.864046 39.496638 
+L 121.864046 42.331611 
+L 123.528411 42.331611 
+L 123.528411 43.749097 
+L 123.944503 43.749097 
+L 123.944503 45.166584 
+L 124.776686 45.166584 
+L 124.776686 46.58407 
+L 128.9376 46.58407 
+L 128.9376 48.001557 
+L 129.769783 48.001557 
+L 129.769783 49.419043 
+L 131.018057 49.419043 
+L 131.018057 50.83653 
+L 133.514606 50.83653 
+L 133.514606 52.254016 
+L 134.346789 52.254016 
+L 134.346789 53.671503 
+L 139.755977 53.671503 
+L 139.755977 55.088989 
+L 140.172069 55.088989 
+L 140.172069 57.923962 
+L 141.420343 57.923962 
+L 141.420343 59.341449 
+L 144.332983 59.341449 
+L 144.332983 60.758935 
+L 145.165166 60.758935 
+L 145.165166 62.176422 
+L 146.41344 62.176422 
+L 146.41344 63.593908 
+L 150.158263 63.593908 
+L 150.158263 66.428881 
+L 153.070903 66.428881 
+L 153.070903 70.681341 
+L 154.319177 70.681341 
+L 154.319177 72.098827 
+L 155.983543 72.098827 
+L 155.983543 73.516314 
+L 158.064 73.516314 
+L 158.064 74.94888 
+L 158.480091 74.94888 
+L 158.480091 76.381446 
+L 158.896183 76.381446 
+L 158.896183 77.814012 
+L 159.728366 77.814012 
+L 159.728366 80.679145 
+L 160.144457 80.679145 
+L 160.144457 82.111711 
+L 160.560549 82.111711 
+L 160.560549 84.976843 
+L 161.392731 84.976843 
+L 161.392731 86.409409 
+L 163.88928 86.409409 
+L 163.88928 87.876495 
+L 167.218011 87.876495 
+L 167.218011 89.380258 
+L 169.298469 89.380258 
+L 169.298469 90.9033 
+L 171.378926 90.9033 
+L 171.378926 92.426342 
+L 172.6272 92.426342 
+L 172.6272 93.949384 
+L 173.459383 93.949384 
+L 173.459383 95.472426 
+L 175.955931 95.472426 
+L 175.955931 96.995468 
+L 177.620297 96.995468 
+L 177.620297 98.539663 
+L 178.036389 98.539663 
+L 178.036389 100.105918 
+L 180.532937 100.105918 
+L 180.532937 101.718928 
+L 180.949029 101.718928 
+L 180.949029 103.331937 
+L 184.693851 103.331937 
+L 184.693851 104.970149 
+L 187.606491 104.970149 
+L 187.606491 106.608362 
+L 196.344411 106.608362 
+L 196.344411 108.27343 
+L 197.176594 108.27343 
+L 197.176594 109.938498 
+L 197.592686 109.938498 
+L 197.592686 111.603567 
+L 203.001874 111.603567 
+L 203.001874 113.297847 
+L 203.417966 113.297847 
+L 203.417966 114.992127 
+L 203.834057 114.992127 
+L 203.834057 116.717783 
+L 204.250149 116.717783 
+L 204.250149 118.443438 
+L 205.082331 118.443438 
+L 205.082331 120.169094 
+L 206.330606 120.169094 
+L 206.330606 121.894749 
+L 210.49152 121.894749 
+L 210.49152 123.692307 
+L 211.323703 123.692307 
+L 211.323703 125.528943 
+L 212.571977 125.528943 
+L 212.571977 127.40732 
+L 214.236343 127.40732 
+L 214.236343 129.285697 
+L 218.397257 129.285697 
+L 218.397257 131.164074 
+L 222.14208 131.164074 
+L 222.14208 133.042451 
+L 225.470811 133.042451 
+L 225.470811 134.920828 
+L 232.128274 134.920828 
+L 232.128274 138.677582 
+L 236.289189 138.677582 
+L 236.289189 140.555959 
+L 236.70528 140.555959 
+L 236.70528 142.434336 
+L 239.61792 142.434336 
+L 239.61792 144.312713 
+L 246.275383 144.312713 
+L 246.275383 146.19109 
+L 247.523657 146.19109 
+L 247.523657 148.069467 
+L 249.188023 148.069467 
+L 249.188023 149.947844 
+L 263.335131 149.947844 
+L 263.335131 151.955764 
+L 263.751223 151.955764 
+L 263.751223 153.963685 
+L 269.160411 153.963685 
+L 269.160411 155.971605 
+L 274.5696 155.971605 
+L 274.5696 158.059842 
+L 275.401783 158.059842 
+L 275.401783 160.148079 
+L 276.650057 160.148079 
+L 276.650057 162.331236 
+L 283.723611 162.331236 
+L 283.723611 164.514393 
+L 301.199451 164.514393 
+L 301.199451 166.69755 
+L 303.279909 166.69755 
+L 303.279909 168.880707 
+L 307.024731 168.880707 
+L 307.024731 171.063864 
+L 317.427017 171.063864 
+L 317.427017 173.247021 
+L 321.17184 173.247021 
+L 321.17184 175.430178 
+L 324.08448 175.430178 
+L 324.08448 177.613335 
+L 327.829303 177.613335 
+L 327.829303 179.796492 
+L 340.312046 179.796492 
+L 340.312046 181.979649 
+L 344.889051 181.979649 
+L 344.889051 184.162805 
+L 352.794789 184.162805 
+L 352.794789 186.345962 
+L 357.787886 186.345962 
+L 357.787886 188.529119 
+L 371.934994 188.529119 
+L 371.934994 190.712276 
+L 379.42464 190.712276 
+L 379.42464 192.895433 
+L 414.37632 192.895433 
+L 414.37632 195.07859 
+L 423.946423 195.07859 
+L 423.946423 197.698379 
+L 452.656731 197.698379 
+L 452.656731 201.19143 
+L 510.49344 201.19143 
+L 510.49344 201.19143 
+" clip-path="url(#p4610444d4a)" style="fill: none; stroke: #14576e; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 85.248 12.564394 
+L 87.328457 12.564394 
+L 87.328457 14.737873 
+L 110.213486 14.737873 
+L 110.213486 16.911353 
+L 110.629577 16.911353 
+L 110.629577 19.084832 
+L 111.045669 19.084832 
+L 111.045669 21.258311 
+L 118.119223 21.258311 
+L 118.119223 23.431791 
+L 118.951406 23.431791 
+L 118.951406 25.60527 
+L 124.776686 25.60527 
+L 124.776686 27.804936 
+L 129.769783 27.804936 
+L 129.769783 30.031758 
+L 136.011154 30.031758 
+L 136.011154 32.25858 
+L 145.581257 32.25858 
+L 145.581257 36.712224 
+L 148.909989 36.712224 
+L 148.909989 38.939047 
+L 154.319177 38.939047 
+L 154.319177 41.165869 
+L 154.735269 41.165869 
+L 154.735269 43.392691 
+L 160.97664 43.392691 
+L 160.97664 45.713604 
+L 162.641006 45.713604 
+L 162.641006 48.034518 
+L 165.969737 48.034518 
+L 165.969737 50.389562 
+L 168.050194 50.389562 
+L 168.050194 52.744606 
+L 168.882377 52.744606 
+L 168.882377 57.454695 
+L 171.795017 57.454695 
+L 171.795017 59.885708 
+L 179.284663 59.885708 
+L 179.284663 62.399129 
+L 184.693851 62.399129 
+L 184.693851 64.956645 
+L 187.1904 64.956645 
+L 187.1904 67.608884 
+L 196.760503 67.608884 
+L 196.760503 70.365132 
+L 203.834057 70.365132 
+L 203.834057 73.29731 
+L 207.162789 73.29731 
+L 207.162789 76.294649 
+L 212.155886 76.294649 
+L 212.155886 79.361692 
+L 214.236343 79.361692 
+L 214.236343 82.428736 
+L 226.719086 82.428736 
+L 226.719086 85.653064 
+L 228.799543 85.653064 
+L 228.799543 88.877392 
+L 230.047817 88.877392 
+L 230.047817 92.10172 
+L 230.88 92.10172 
+L 230.88 95.326049 
+L 231.296091 95.326049 
+L 231.296091 98.550377 
+L 235.457006 98.550377 
+L 235.457006 101.872412 
+L 236.289189 101.872412 
+L 236.289189 105.194447 
+L 239.61792 105.194447 
+L 239.61792 108.627216 
+L 262.502949 108.627216 
+L 262.502949 112.456074 
+L 265.415589 112.456074 
+L 265.415589 116.284933 
+L 269.992594 116.284933 
+L 269.992594 120.113791 
+L 272.489143 120.113791 
+L 272.489143 123.942649 
+L 282.059246 123.942649 
+L 282.059246 127.771508 
+L 301.615543 127.771508 
+L 301.615543 132.003404 
+L 303.279909 132.003404 
+L 303.279909 136.2353 
+L 314.098286 136.2353 
+L 314.098286 141.031448 
+L 351.962606 141.031448 
+L 351.962606 147.135638 
+L 357.371794 147.135638 
+L 357.371794 153.239827 
+L 371.102811 153.239827 
+L 371.102811 159.344017 
+L 378.592457 159.344017 
+L 378.592457 165.448206 
+L 388.16256 165.448206 
+L 388.16256 171.552396 
+L 389.410834 171.552396 
+L 389.410834 177.656585 
+L 391.0752 177.656585 
+L 391.0752 183.760774 
+L 403.557943 183.760774 
+L 403.557943 191.899694 
+L 486.776229 191.899694 
+L 486.776229 191.899694 
+" clip-path="url(#p4610444d4a)" style="fill: none; stroke: #a15525; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 85.248 110.370963 
+L 522.144 110.370963 
+" clip-path="url(#p4610444d4a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #b5c5cc; stroke-width: 0.8"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 237.121371 208.177532 
+L 237.121371 6.696 
+" clip-path="url(#p4610444d4a)" style="fill: none; stroke-dasharray: 1,1.65; stroke-dashoffset: 0; stroke: #8f9fa8"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 85.248 208.177532 
+L 85.248 6.696 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 85.248 208.177532 
+L 522.144 208.177532 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m229294bf81" d="M -2.236068 0 
+L 2.236068 0 
+M 0 2.236068 
+L 0 -2.236068 
+" style="stroke: #14576e; stroke-width: 0.8"/>
+    </defs>
+    <g clip-path="url(#p4610444d4a)">
+     <use xlink:href="#m229294bf81" x="157.647909" y="73.516314" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="162.224914" y="86.409409" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="163.473189" y="86.409409" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="164.721463" y="87.876495" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="166.80192" y="87.876495" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="167.218011" y="89.380258" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="177.204206" y="96.995468" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="177.620297" y="98.539663" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="178.868571" y="100.105918" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="183.861669" y="103.331937" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="193.01568" y="106.608362" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="201.337509" y="111.603567" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="203.417966" y="114.992127" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="206.746697" y="121.894749" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="210.075429" y="121.894749" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="210.49152" y="123.692307" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="211.323703" y="125.528943" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="253.348937" y="149.947844" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="257.09376" y="149.947844" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="269.992594" y="155.971605" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="275.817874" y="160.148079" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="420.617691" y="195.07859" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="434.7648" y="197.698379" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="505.500343" y="201.19143" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+     <use xlink:href="#m229294bf81" x="510.49344" y="201.19143" style="fill: #14576e; stroke: #14576e; stroke-width: 0.8"/>
+    </g>
+   </g>
+   <g id="PathCollection_2">
+    <defs>
+     <path id="mabb2146c4a" d="M -2.236068 0 
+L 2.236068 0 
+M 0 2.236068 
+L 0 -2.236068 
+" style="stroke: #a15525; stroke-width: 0.8"/>
+    </defs>
+    <g clip-path="url(#p4610444d4a)">
+     <use xlink:href="#mabb2146c4a" x="123.528411" y="25.60527" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="128.9376" y="27.804936" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="157.231817" y="43.392691" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="158.064" y="43.392691" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="158.896183" y="43.392691" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="165.137554" y="48.034518" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="169.298469" y="57.454695" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="169.71456" y="57.454695" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="173.043291" y="59.885708" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="178.45248" y="59.885708" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="183.029486" y="62.399129" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="185.109943" y="64.956645" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="186.358217" y="64.956645" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="190.10304" y="67.608884" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="195.92832" y="67.608884" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="197.176594" y="70.365132" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="198.424869" y="70.365132" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="200.089234" y="70.365132" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="206.746697" y="73.29731" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="208.411063" y="76.294649" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="216.3168" y="82.428736" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="223.390354" y="82.428736" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="233.376549" y="98.550377" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="236.70528" y="105.194447" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="241.698377" y="108.627216" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="244.194926" y="108.627216" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="245.027109" y="108.627216" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="297.87072" y="127.771508" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="305.360366" y="136.2353" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="311.185646" y="136.2353" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="314.514377" y="141.031448" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="317.843109" y="141.031448" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="329.90976" y="141.031448" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="393.155657" y="183.760774" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="426.859063" y="191.899694" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+     <use xlink:href="#mabb2146c4a" x="486.776229" y="191.899694" style="fill: #a15525; stroke: #a15525; stroke-width: 0.8"/>
+    </g>
+   </g>
+   <g id="legend_1">
+    <g id="patch_5">
+     <path d="M 437.218844 47.787875 
+L 514.444 47.787875 
+Q 516.644 47.787875 516.644 45.587875 
+L 516.644 14.396 
+Q 516.644 12.196 514.444 12.196 
+L 437.218844 12.196 
+Q 435.018844 12.196 435.018844 14.396 
+L 435.018844 45.587875 
+Q 435.018844 47.787875 437.218844 47.787875 
+z
+" style="fill: #ffffff; opacity: 0.8"/>
+    </g>
+    <g id="line2d_16">
+     <path d="M 439.418844 21.104281 
+L 450.418844 21.104281 
+L 450.418844 21.104281 
+L 461.418844 21.104281 
+L 461.418844 21.104281 
+" style="fill: none; stroke: #14576e; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_13">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="470.218844" y="24.954281" transform="rotate(-0 470.218844 24.954281)">Mænd</text>
+    </g>
+    <g id="line2d_17">
+     <path d="M 439.418844 37.250219 
+L 450.418844 37.250219 
+L 450.418844 37.250219 
+L 461.418844 37.250219 
+L 461.418844 37.250219 
+" style="fill: none; stroke: #a15525; stroke-width: 2; stroke-linecap: square"/>
+    </g>
+    <g id="text_14">
+     <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start" x="470.218844" y="41.100219" transform="rotate(-0 470.218844 41.100219)">Kvinder</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="text_15">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #14576e" x="69.95664" y="264.986632" transform="rotate(-0 69.95664 264.986632)">Mænd</text>
+   </g>
+   <g id="text_16">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #14576e" x="85.248" y="264.656605" transform="rotate(-0 85.248 264.656605)">138</text>
+   </g>
+   <g id="text_17">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #14576e" x="168.466286" y="264.656605" transform="rotate(-0 168.466286 264.656605)">78</text>
+   </g>
+   <g id="text_18">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #14576e" x="237.121371" y="264.656605" transform="rotate(-0 237.121371 264.656605)">35</text>
+   </g>
+   <g id="text_19">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #14576e" x="334.902857" y="264.656605" transform="rotate(-0 334.902857 264.656605)">13</text>
+   </g>
+   <g id="text_20">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #14576e" x="418.121143" y="264.656605" transform="rotate(-0 418.121143 264.656605)">6</text>
+   </g>
+   <g id="text_21">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #14576e" x="501.339429" y="264.656605" transform="rotate(-0 501.339429 264.656605)">2</text>
+   </g>
+   <g id="text_22">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #a15525" x="69.95664" y="291.124776" transform="rotate(-0 69.95664 291.124776)">Kvinder</text>
+   </g>
+   <g id="text_23">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a15525" x="85.248" y="284.458229" transform="rotate(-0 85.248 284.458229)">90</text>
+   </g>
+   <g id="text_24">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a15525" x="168.466286" y="284.458229" transform="rotate(-0 168.466286 284.458229)">66</text>
+   </g>
+   <g id="text_25">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a15525" x="237.121371" y="284.458229" transform="rotate(-0 237.121371 284.458229)">30</text>
+   </g>
+   <g id="text_26">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a15525" x="334.902857" y="284.458229" transform="rotate(-0 334.902857 284.458229)">11</text>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a15525" x="418.121143" y="284.458229" transform="rotate(-0 418.121143 284.458229)">2</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #a15525" x="501.339429" y="284.458229" transform="rotate(-0 501.339429 284.458229)">0</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #405761" x="85.248" y="245.267514" transform="rotate(-0 85.248 245.267514)">Antal i risiko</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #182b36" x="303.696" y="313.683064" transform="rotate(-0 303.696 313.683064)">Tid siden opfølgningens start (dage)</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p4610444d4a">
+   <rect x="85.248" y="6.696" width="436.896" height="201.481532"/>
+  </clipPath>
+ </defs>
+</svg>
+
+</div>
+```
+:::
+::: {.column}
+**Cox-model med køn alene:**
+
+| Led | coef | se(coef) |
+|:--|--:|--:|
+| Kvinde mod mand | −0.5310 | 0.1672 |
+
+**1.** Aflæs cirka **etårsoverlevelse og medianoverlevelse** for begge køn.
+
+**2.** Beregn HR og 95 % KI for kvinder i forhold til mænd. Fortolk resultatet, og konkludér på 5 %-niveauet.
+:::
+::::
+
+::: {.notes}
+16-20 min · 4 minutter.
+Dette er en forkortet opgave baseret på kildens lung-eksempel.
+Der var 138 mænd og 90 kvinder. Hændelsesindikatoren i den oprindelige
+variabel er status=2; status=1 er højrecensur. Figuren bruger den kodning.
+Der er 112 dødsfald blandt mænd og 53 blandt kvinder. Tabelrækkerne under
+kurven angiver antal i risiko lige før de viste tidspunkter.
+Den stiplede lodrette linje markerer dag 365, den vandrette 50 %.
+Svar med rimelige grafiske afrundinger: cirka 34/53 % og 270/426 dage.
+Det er en Cox-model uden aldersjustering. De angivne coef og SE er afrundede.
+:::
+
+## Opgave 2 · venteliste og transplantation {.opgave .compact}
+
+**103 patienter følges fra optagelse på venteliste til død eller censurering.** `surgery` er bypass **før inklusion**. `transplant=1` betyder, at patienten får en transplantation **på et tidspunkt under opfølgningen**.
+
+:::: {.columns}
+::: {.column}
+**Log-rank: tidligere bypass**
+
+| surgery | N | Observed | Expected |
+|:--|--:|--:|--:|
+| 0: nej | 87 | 66 | 58.6 |
+| 1: ja | 16 | 9 | 16.4 |
+
+$\chi^2=4{,}4$, df = 1, **p = 0,04**.
+:::
+::: {.column}
+**Cox: senere transplantationsstatus**
+
+| Led | coef | HR |
+|:--|--:|--:|
+| transplant = 1 mod 0 | −1.3234 | 0.2662 |
+
+75 dødsfald. **p = 5,69 · 10⁻⁸**.
+:::
+::::
+
+1. Hvad tester log-rank-testen, og hvad kan vi konkludere?
+2. Fortolk den viste HR. Vurdér derefter kritisk Cox-analysens brug af `transplant`, og beskriv, hvordan tidskodningen bør ændres.
+
+::: {.notes}
+20-24 min · 4 minutter.
+Tabeller og tal er fra kildens afsluttende eksamensopgave.
+De to analyser undersøger forskellige forklarende variable. Tidligere
+bypass og en transplantation under opfølgning må ikke blandes sammen.
+Eksempel fra kildens datalinjer: En patient bliver transplanteret på dag 35
+og dør på dag 38. Hvilken eksponeringsgruppe tilhører dag 0-35?
+Opgaven kræver ingen ny kode og ingen ekstra beregning af HR; tallet er givet.
+:::
+
+## Model 1 · kurve og HR {.svar .compact}
+
+| | Estimeret etårsoverlevelse | Medianoverlevelse |
+|:--|--:|--:|
+| Mænd | Cirka 34 % | Cirka 270 dage |
+| Kvinder | Cirka 53 % | Cirka 426 dage |
+
+$$\widehat{\mathrm{HR}}=e^{-0{,}5310}=0{,}588$$
+
+$$95\%\text{-KI}=\exp\{-0{,}5310\pm1{,}96\cdot0{,}1672\}
+=[0{,}424;\,0{,}816]$$
+
+Blandt patienter, der stadig er i live på samme tidspunkt, estimeres kvinders **øjeblikkelige dødsrate** til at være cirka **41 % lavere** end mænds. Der er ikke justeret for alder. Intervallet udelukker 1.
+
+::: {.cue}
+Diskutér: Betyder HR = 0,588 også 41 % lavere risiko for død inden for ét år?
+:::
+
+::: {.notes}
+24-27 min · 3 minutter inklusive diskussion.
+Brug cirka to minutter på svarene og ét minut på spørgsmålet.
+De præcise KM-estimater ved dag 365 er 0,3360878 for mænd og 0,5264630
+for kvinder. Forskellen i etårsoverlevelse er dermed cirka 19 procentpoint.
+z=-0,5310/0,1672=-3,176, svarende til tosidet p cirka 0,0015.
+
+**Svar på diskussionsspørgsmålet:**
+Nej. HR sammenligner øjeblikkelige dødsrater blandt dem, der stadig
+lever på samme tidspunkt. Etårsrisikoen er derimod 1-S(365).
+Den er her cirka 66,4 % for mænd og 47,4 % for kvinder. Risikoforholdet
+ved ét år er derfor cirka 0,71, altså cirka 29 % lavere etårsrisiko,
+selv om den estimerede HR er 0,588. Det er forskellige størrelser.
+HR er heller ikke forholdet mellem de to medianoverlevelser.
+
+**Øvrige noter:**
+Ved PH kan HR fortolkes som et fælles forhold mellem hazards over tid.
+Formelt test af kønsforskellen med log-rank giver i disse data cirka
+chi^2=10,33 og p=0,00131. Overlap mellem de to punktvise KI er ikke
+en generel regel for, om kurvernes forskel er statistisk signifikant.
+:::
+
+## Model 2 · en forskel og en fejlkilde {.svar .compact}
+
+**Log-rank:** $H_0$ er samme overlevelsesforløb for grupperne med og uden tidligere bypass. **p = 0,04** giver evidens mod $H_0$ på 5 %-niveauet. Gruppen med tidligere bypass har færre dødsfald end forventet under $H_0$.
+
+**Den naive Cox-model:** HR = 0,2662 svarer umiddelbart til cirka **73 % lavere hazard**. Men de senere transplanterede skal først overleve frem til transplantationen: **immortal time bias**.
+
+For patienten transplanteret på dag 35 og død på dag 38 bør kodningen være:
+
+| Tid siden ventelisteoptagelse | Transplantationsstatus |
+|:--|--:|
+| Før transplantation: 0-35 dage | 0 |
+| Efter transplantation: 35-38 dage | 1 |
+
+Brug en **tidsafhængig kovariat**, med samme starttidsdefinition for alle.
+
+::: {.cue}
+Diskutér: Kan en meget lille p-værdi redde en analyse med forkert tidskodning?
+:::
+
+::: {.notes}
+27-30 min · 3 minutter inklusive diskussion.
+Brug cirka to minutter på fortolkningen og ét minut på spørgsmålet.
+Log-rank-sammenligningen er ujusteret og dokumenterer ikke, at bypass
+forårsager bedre overlevelse. surgery er dog oplyst ved start og har
+ikke den samme fremtidsklassifikation som transplant.
+I den naive Cox-model tælles ventetid før transplantation med i gruppen,
+der defineres som senere transplanteret. Det kan skabe en kunstig
+overlevelsesfordel, så HR fremstår for lav som mål for behandlingens sammenhæng.
+Transplantationsstatus skal være 0 før transplantation og 1 derefter.
+Den tekniske intervalrepræsentation er (start,stop]; et dødsfald efter
+transplantationen knyttes til intervallet efter transplantation.
+
+**Svar på diskussionsspørgsmålet:**
+Nej. p-værdien vurderer en koefficient inden for den angivne model og
+datakodning. Den undersøger ikke, om tidsklassifikationen eller designet
+er korrekt. En stor systematisk skævhed kan derfor godt ledsages af en
+meget lille p-værdi. Først skal tid og eksponering kodes korrekt, og
+derefter vurderes modellens antagelser og øvrige mulige skævheder.
+Man kan ikke ud fra den viste HR alene konkludere en kausal behandlingseffekt.
+:::
+
+## Bilag · forbindelsen mellem hazard og overlevelse {.compact}
+
+Den kumulerede hazard er:
+
+$$H(t)=\int_0^t h(u)\,du,\qquad S(t)=e^{-H(t)}$$
+
+Ved en konstant hazard på $h=0{,}1$ pr. år:
+
+$$S(5)=e^{-0{,}1\cdot5}=0{,}607$$
+
+Det giver cirka **61 % femårsoverlevelse**. Hazard 0,1 pr. år betyder ikke en årlig dødsrisiko på præcis 10 %; risikoen over ét år er $1-e^{-0{,}1}\approx9{,}5\%$.
+
+**Cox-modellen antager ikke konstant hazard. Den antager et konstant HR i den viste model.**
+
+::: {.notes}
+Valgfrit opslag efter undervisningen; det indgår ikke i de 30 minutter.
+Formlerne vedrører en kontinuert hændelsestid med hazard h(t).
+Hvis S er differentiabel, er h(t)=-S'(t)/S(t).
+En konstant daglig eller årlig betinget sandsynlighed ville være en
+diskret tidsmodel og skal ikke uden videre identificeres med h(t).
+Kumuleret hazard er heller ikke den kumulerede hændelsessandsynlighed;
+sidstnævnte er 1-S(t), når én hændelsestype betragtes.
+:::
+
+## Bilag · R som kontrol bagefter {.compact}
+
+For kildens lungekræftdata:
+
+```r
+library(survival)
+km <- survfit(Surv(time, status == 2) ~ factor(sex), data = lung)
+plot(km, mark.time = TRUE, conf.int = TRUE, col = c(4, 2))
+survdiff(Surv(time, status == 2) ~ factor(sex), data = lung)
+fit <- coxph(Surv(time, status == 2) ~ factor(sex), data = lung)
+summary(fit)
+```
+
+- `status == 2` angiver død; censorerede har `status == 1`.
+- `survfit()` estimerer kurver; `survdiff()` laver her log-rank-testen.
+- `coxph()` estimerer Cox-modellen. Mænd er reference i denne kodning.
+
+::: {.notes}
+Valgfrit opslag efter undervisningen; det indgår ikke i de 30 minutter.
+Der køres ingen R-kode under rendering. Funktioner og argumenter er
+kontrolleret i den officielle survival-dokumentation.
+lung-datasættet er tilgængeligt fra survival-pakken og dokumenteres
+også under data(cancer, package="survival").
+I plot-koden følger kurverne rækkefølgen sex=1 og sex=2; col=4 er blå,
+col=2 er rød med standardpaletten. Den indlejrede opgavefigur har sin
+egen synlige signaturforklaring, farvevalg og risikotabel.
+Den almindelige Cox-kode her er til baseline-køn og løser ikke
+transplantationsopgavens tidsafhængige kodning.
+:::
+

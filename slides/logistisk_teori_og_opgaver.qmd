@@ -1,0 +1,1128 @@
+---
+title: "Logistisk regression"
+subtitle: "Teori på 30 minutter · opgaver og diskussion"
+lang: da
+format:
+  revealjs:
+    theme: simple
+    slide-number: "c/t"
+    width: 1280
+    height: 800
+    margin: 0.06
+    center: false
+    transition: none
+    html-math-method: mathjax
+    embed-resources: true
+    footer: "KUB Datalab · PUFF/SEMS"
+    include-in-header:
+      text: |
+        <style>
+        :root { --r-main-font: Arial, sans-serif; --r-heading-font: Arial, sans-serif;
+          --r-main-font-size: 30px; --r-main-color: #182b36; --r-heading-color: #103f51;
+          --r-link-color: #14657a; --r-heading-text-transform: none; }
+        .reveal { font-size: 30px; }
+        .reveal h1 { font-size: 2.15em; }
+        .reveal h2 { font-size: 1.42em; margin-bottom: .48em; }
+        .reveal p { margin: .4em 0; }
+        .reveal li { margin-bottom: .23em; }
+        .reveal table { font-size: .83em; margin: .5em auto; width: 100%; }
+        .reveal table th, .reveal table td { padding: .23em .4em; }
+        .reveal table thead { color: #103f51; }
+        .reveal .compact { font-size: .85em; }
+        .reveal .compact table { font-size: .94em; }
+        .reveal .cue { border-left: 5px solid #bc722d; padding: .2em .6em;
+          background: #f7f2eb; margin-top: .65em; }
+        .reveal .opgave h2 { color: #85501f; }
+        .reveal .svar h2 { color: #20694d; }
+        .reveal .columns { display: flex; gap: 1.2em; align-items: flex-start; }
+        .reveal .column { flex: 1; min-width: 0; }
+        .reveal .figure-inline svg { width: 100%; height: auto; max-height: 440px; }
+        .reveal pre { font-size: .66em; width: 100%; box-shadow: none; }
+        .reveal .slide-number { font-size: 16px; }
+        .reveal .footer { font-size: 16px; }
+        </style>
+---
+
+## Hvad skal vi kunne bagefter?
+
+<!--
+UNDERVISER
+Selvstændigt slidesæt med udgangspunkt i slides/logistisk.qmd i
+KUBDatalab/R-PUFF-SEMS. Kildens blob-SHA:
+ef62672753d8e4742b2ee21ecd13296db6ceccc6 (hentet 4. december 2026).
+Kilde: https://github.com/KUBDatalab/R-PUFF-SEMS/blob/main/slides/logistisk.qmd
+
+Forløb: 30 min teori (de første 16 indholdsslides), 15 min selvstændigt
+arbejde med opgave 1 og 2, derefter ca. 10 min fælles diskussion.
+Opgave 3 er valgfri og ligger ud over de 15 minutter.
+Titelsliden indgår ikke som et selvstændigt undervisningspunkt.
+Tidsangivelserne i talernoterne summerer til 30 min for teoridelen.
+
+Talernoter: tryk S. Hver opgave fylder én slide. Alle opgaver står før
+modelbesvarelserne. Svar på begge diskussionsspørgsmål står i noterne
+til de respektive svarslides. Bilag er opslag, ikke en del af de 30 min.
+
+Der kræves ingen R-pakker, webR-udvidelse eller lokale billed-/CSS-filer.
+R-koden i bilaget vises som tekst og køres ikke under rendering.
+Render med: quarto render logistisk_teori_og_opgaver.qmd
+
+Tallene i opgaverne er fra kilden; spørgsmålene er forkortet og bearbejdet.
+Alle beregninger bruger de viste, afrundede koefficienter og SE.
+Test og KI bruger tosidede normaltilnærmelser ved 5 % signifikansniveau.
+Den korrekte kolonnebetegnelse er z value for binomial-logit med fast
+dispersion. Kildens gentagne t-overskrifter er derfor ikke videreført.
+Donoropgavens KI for SMOKE er genberegnet fra beta=0.5751 og SE=0.2066:
+[1.185499; 2.664552]. Kildens angivne KI stemmer ikke med disse tal.
+OR for standardiseret log-bilirubin kan fortolkes pr. SD på log-skalaen.
+
+Faglig kontrol: officiel R-dokumentation for glm, family, predict.glm,
+AsIs, summary.glm og confint. Standard binomial anvender logit-link.
+https://stat.ethz.ch/R-manual/R-patched/library/stats/html/glm.html
+https://stat.ethz.ch/R-manual/R-patched/library/stats/html/family.html
+https://stat.ethz.ch/R-manual/R-patched/library/stats/html/predict.glm.html
+https://stat.ethz.ch/R-manual/R-patched/library/base/html/AsIs.html
+-->
+
+1. **Forklare skalaerne:** sandsynlighed, odds og log-odds.
+2. **Læse modellen:** hvad beskriver hvert led og hver koefficient?
+3. **Vurdere en sammenhæng:** beregne OR, teststørrelse og konfidensinterval.
+4. **Forudsige en sandsynlighed:** indsætte en persons oplysninger i modellen.
+
+::: {.cue}
+**30 min teori → 15 min opgaver → fælles diskussion.**
+:::
+
+::: {.notes}
+0-1 min · 1 minut.
+Opgaverne kræver formler, lommeregner og fortolkning. De kræver ikke R.
+Brug opgave 1 og 2 i de 15 minutter; opgave 3 er valgfri ekstra træning.
+Vi bygger videre på lineær regression, men responsen er nu binær,
+og koefficienterne skal fortolkes på en anden skala.
+:::
+
+## Hvilket spørgsmål besvarer logistisk regression?
+
+**Hvordan hænger sandsynligheden for et bestemt udfald sammen med andre variable?**
+
+$$Y_i\in\{0,1\},\qquad p_i=P(Y_i=1\mid\text{forklarende værdier for person }i)$$
+
+| Lineær regression | Binær logistisk regression |
+|:--|:--|
+| Fx fødselsvægt i gram | Fx fosterdød: ja = 1, nej = 0 |
+| Modellerer en middelværdi af en målt størrelse | Modellerer sandsynligheden for udfaldet kodet 1 |
+
+Forklarende variable kan være **numeriske eller kategoriske** i begge modeller.
+
+::: {.cue}
+Begynd altid med: **Hvad betyder $Y=1$ i denne opgave?**
+:::
+
+::: {.notes}
+1-3 min · 2 minutter.
+Binær betyder præcis to mulige udfald. p_i er betinget af de forklarende
+værdier for observation i; vi modellerer ikke bare én fælles procent.
+For en 0/1-variabel er E(Y_i|x_i)=p_i. Det gør p til responsens
+betingede middelværdi, selv om det enkelte observerede Y altid er 0 eller 1.
+Det er modelvalget og responsens kodning, der fortæller, hvilken
+sandsynlighed vi estimerer. En z-kolonne alene identificerer ikke modellen.
+:::
+
+## Eksemplet bag modellen · fosterdød {.compact}
+
+En eksamensopgave kobler et graviditetsudfald til oplysninger om moderen. Hver observation har et udfald og de tilhørende forklarende værdier:
+
+| Variabel | Hvad er målt eller registreret? | Rolle |
+|:--|:--|:--|
+| death | Fosterdød: 1 = ja, 0 = nej | Binær respons, $Y$ |
+| mage | Moderens alder ved interview, i år | Numerisk forklarende variabel |
+| episodes | Antal feberepisoder før interview | Numerisk tællevariabel |
+| smoke | 1 = ingen, 2 = 1-10, 3 = 11+ cigaretter/dag | Kategorisk forklarende variabel |
+
+**Spørgsmålet:** Hvordan hænger sandsynligheden for fosterdød sammen med alder, feber og rygning, når de andre variable i modellen holdes fast?
+
+::: {.notes}
+3-4 min · 1 minut.
+Dette er samme datasituation som i opgave 1 og i kildens første eksempel.
+Der er ikke givet nok oplysninger til at beskrive rekruttering eller
+studiedesign yderligere. Vi bruger de givne variabeldefinitioner.
+episodes er en diskret tællevariabel; den kan godt indgå som et numerisk
+led. Det indebærer her samme ændring i log-odds pr. ekstra episode.
+Det er fosterdød, der er responsen, ikke moderens rygning.
+:::
+
+## Sandsynlighed, odds og log-odds
+
+$$\mathrm{odds}=\frac{p}{1-p},\qquad\mathrm{logit}(p)=\log\!\left(\frac{p}{1-p}\right)$$
+
+| Sandsynlighed, $p$ | Odds: udfald i forhold til ikke-udfald | Log-odds |
+|--:|:--|--:|
+| 0,10 = 10 % | $0{,}10/0{,}90=1/9$ | −2,197 |
+| 0,50 = 50 % | $0{,}50/0{,}50=1$ | 0 |
+| 0,90 = 90 % | $0{,}90/0{,}10=9$ | 2,197 |
+
+**Sandsynlighed:** udfald som andel af alle muligheder.  
+**Odds:** udfald i forhold til ikke-udfald.  
+**Log-odds:** den naturlige logaritme af odds; kan være både negativ og positiv.
+
+::: {.notes}
+4-7 min · 3 minutter.
+Ved 10 % er der i et tænkt stort antal observationer cirka ét udfald
+for hver ni ikke-udfald. Sandsynligheden er 1/10, mens odds er 1/9.
+Log er den naturlige logaritme; den ophæves med exp. Odds er positive,
+mens log-odds kan tage alle reelle værdier. Det giver plads til en
+lineær kombination af forklarende variable.
+Spørg kort: Hvad svarer log-odds nul til? Svar: odds 1 og sandsynlighed 50 %.
+:::
+
+## Modellen er lineær på log-odds-skalaen
+
+$$\eta_i=\log\!\left(\frac{p_i}{1-p_i}\right)=\beta_0+\beta_1x_{i1}+\cdots+\beta_kx_{ik}$$
+
+:::: {.columns}
+::: {.column style="flex: 1.15;"}
+```{=html}
+<div class="figure-inline">
+<svg role="img" aria-label="Logistisk kurve fra log-odds til sandsynlighed, med 50 procent ved log-odds nul" xmlns:xlink="http://www.w3.org/1999/xlink" width="453.6pt" height="288pt" viewBox="0 0 453.6 288" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-04T08:58:17.776011</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.8, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 288 
+L 453.6 288 
+L 453.6 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 70.94 234.52 
+L 434.025 234.52 
+L 434.025 16.255385 
+L 70.94 16.255385 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <defs>
+       <path id="m2437df7699" d="M 0 0 
+L 0 3.5 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m2437df7699" x="70.94" y="234.52" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_1">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="70.94" y="252.157812" transform="rotate(-0 70.94 252.157812)">−6</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_2">
+      <g>
+       <use xlink:href="#m2437df7699" x="161.71125" y="234.52" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_2">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="161.71125" y="252.157812" transform="rotate(-0 161.71125 252.157812)">−3</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_3">
+      <g>
+       <use xlink:href="#m2437df7699" x="252.4825" y="234.52" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_3">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="252.4825" y="252.157812" transform="rotate(-0 252.4825 252.157812)">0</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_4">
+      <g>
+       <use xlink:href="#m2437df7699" x="343.25375" y="234.52" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_4">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="343.25375" y="252.157812" transform="rotate(-0 343.25375 252.157812)">3</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_5">
+      <g>
+       <use xlink:href="#m2437df7699" x="434.025" y="234.52" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_5">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #405761" x="434.025" y="252.157812" transform="rotate(-0 434.025 252.157812)">6</text>
+     </g>
+    </g>
+    <g id="text_6">
+     <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="252.4825" y="269.707187" transform="rotate(-0 252.4825 269.707187)">Samlet log-odds, η</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_6">
+      <defs>
+       <path id="m618121af92" d="M 0 0 
+L -3.5 0 
+" style="stroke: #405761; stroke-width: 0.8"/>
+      </defs>
+      <g>
+       <use xlink:href="#m618121af92" x="70.94" y="230.322604" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_7">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="63.94" y="235.64151" transform="rotate(-0 63.94 235.64151)">0</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_7">
+      <g>
+       <use xlink:href="#m618121af92" x="70.94" y="177.855148" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_8">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="63.94" y="183.174054" transform="rotate(-0 63.94 183.174054)">0,25</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_8">
+      <g>
+       <use xlink:href="#m618121af92" x="70.94" y="125.387692" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_9">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="63.94" y="130.706599" transform="rotate(-0 63.94 130.706599)">0,5</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_9">
+      <g>
+       <use xlink:href="#m618121af92" x="70.94" y="72.920237" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_10">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="63.94" y="78.239143" transform="rotate(-0 63.94 78.239143)">0,75</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_10">
+      <g>
+       <use xlink:href="#m618121af92" x="70.94" y="20.452781" style="fill: #405761; stroke: #405761; stroke-width: 0.8"/>
+      </g>
+     </g>
+     <g id="text_11">
+      <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #405761" x="63.94" y="25.771687" transform="rotate(-0 63.94 25.771687)">1</text>
+     </g>
+    </g>
+    <g id="text_12">
+     <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: middle" x="25.856563" y="125.387692" transform="rotate(-90 25.856563 125.387692)">Sandsynlighed, p</text>
+    </g>
+   </g>
+   <g id="line2d_11">
+    <path d="M 70.94 229.803675 
+L 89.09425 229.378972 
+L 102.407367 228.861051 
+L 113.299917 228.234021 
+L 122.982183 227.457113 
+L 131.454167 226.547841 
+L 138.715867 225.547237 
+L 144.767283 224.519195 
+L 150.8187 223.277437 
+L 156.870117 221.7811 
+L 161.71125 220.369344 
+L 166.552383 218.737676 
+L 171.393517 216.856542 
+L 176.23465 214.694029 
+L 179.8655 212.867165 
+L 183.49635 210.848163 
+L 187.1272 208.621969 
+L 190.75805 206.173569 
+L 194.3889 203.488319 
+L 198.01975 200.552346 
+L 201.6506 197.353005 
+L 205.28145 193.879413 
+L 208.9123 190.123015 
+L 212.54315 186.078206 
+L 216.174 181.742941 
+L 219.80485 177.119341 
+L 224.645983 170.518541 
+L 229.487117 163.448368 
+L 234.32825 155.956555 
+L 240.379667 146.099254 
+L 247.641367 133.764622 
+L 264.585333 104.676131 
+L 270.63675 94.818829 
+L 275.477883 87.327016 
+L 280.319017 80.256844 
+L 285.16015 73.656044 
+L 288.791 69.032444 
+L 292.42185 64.697179 
+L 296.0527 60.652369 
+L 299.68355 56.895972 
+L 303.3144 53.422379 
+L 306.94525 50.223039 
+L 310.5761 47.287065 
+L 314.20695 44.601816 
+L 317.8378 42.153415 
+L 321.46865 39.927222 
+L 325.0995 37.90822 
+L 329.940633 35.512524 
+L 334.781767 33.423464 
+L 339.6229 31.607601 
+L 344.464033 30.033584 
+L 349.305167 28.672484 
+L 355.356583 27.230625 
+L 361.408 26.034687 
+L 367.459417 25.045 
+L 374.721117 24.082093 
+L 383.1931 23.207389 
+L 392.875367 22.460253 
+L 403.767917 21.857409 
+L 417.081033 21.359573 
+L 434.025 20.97171 
+L 434.025 20.97171 
+" clip-path="url(#pa092f87cc3)" style="fill: none; stroke: #103f51; stroke-width: 3; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 70.94 125.387692 
+L 434.025 125.387692 
+" clip-path="url(#pa092f87cc3)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #b5c6cd"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 252.4825 234.52 
+L 252.4825 16.255385 
+" clip-path="url(#pa092f87cc3)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #b5c6cd"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 70.94 234.52 
+L 70.94 16.255385 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 70.94 234.52 
+L 434.025 234.52 
+" style="fill: none; stroke: #9cadb5; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_13">
+    <text style="font-size: 14px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #85501f" x="273.662458" y="156.868166" transform="rotate(-0 273.662458 156.868166)">η = 0 → p = 0,5</text>
+   </g>
+   <g id="PathCollection_1">
+    <defs>
+     <path id="m8526e33e60" d="M 0 3.708099 
+C 0.983399 3.708099 1.926654 3.317391 2.622022 2.622022 
+C 3.317391 1.926654 3.708099 0.983399 3.708099 0 
+C 3.708099 -0.983399 3.317391 -1.926654 2.622022 -2.622022 
+C 1.926654 -3.317391 0.983399 -3.708099 0 -3.708099 
+C -0.983399 -3.708099 -1.926654 -3.317391 -2.622022 -2.622022 
+C -3.317391 -1.926654 -3.708099 -0.983399 -3.708099 0 
+C -3.708099 0.983399 -3.317391 1.926654 -2.622022 2.622022 
+C -1.926654 3.317391 -0.983399 3.708099 0 3.708099 
+z
+" style="stroke: #bc722d"/>
+    </defs>
+    <g clip-path="url(#pa092f87cc3)">
+     <use xlink:href="#m8526e33e60" x="252.4825" y="125.387692" style="fill: #bc722d; stroke: #bc722d"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pa092f87cc3">
+   <rect x="70.94" y="16.255385" width="363.085" height="218.264615"/>
+  </clipPath>
+ </defs>
+</svg>
+
+</div>
+```
+:::
+::: {.column .compact}
+Omregn tilbage til sandsynlighed:
+
+$$p_i=\frac{e^{\eta_i}}{1+e^{\eta_i}}$$
+
+- $\eta_i$: modellens log-odds for observation $i$.
+- $\beta_0$: intercept.
+- $\beta_j$: koefficient for det forklarende led $x_{ij}$.
+
+S-kurven holder sandsynligheden mellem 0 og 1.
+:::
+::::
+
+::: {.notes}
+7-9 min · 2 minutter.
+Den vandrette akse er den samlede lineære prædiktor eta, ikke alder.
+Modellen er lineær i log-odds, men ikke i sandsynlighed.
+Der lægges ikke en normalfordelt fejl til denne ligning. I den binære
+model har Y_i en Bernoulli-fordeling med sandsynligheden p_i.
+Hat over beta, eta eller p angiver et estimat beregnet fra stikprøven.
+Logit af sandsynligheden er ikke en forventning af log-odds af et
+observeret 0/1-udfald; modellen definerer selve p_i via linkfunktionen.
+:::
+
+## Hvordan findes koefficienterne? Maximum likelihood
+
+**Vælg de koefficienter, der gør de observerede udfald mest sandsynlige under modellen.**
+
+$$L(\boldsymbol\beta)=\prod_{i=1}^{n}p_i^{y_i}(1-p_i)^{1-y_i}$$
+
+::: {.compact}
+$y_i$ er det observerede udfald; $p_i$ afhænger af koefficienterne.  
+$\prod$ betyder »gang sammen for alle observationer«.
+:::
+
+For to observationer med udfaldene $y=(1,0)$:
+
+| Modellens sandsynligheder | Sandsynlighed for de observerede udfald |
+|:--|:--|
+| $p=(0{,}8;0{,}2)$ | $0{,}8\cdot(1-0{,}2)=0{,}64$ |
+| $p=(0{,}2;0{,}8)$ | $0{,}2\cdot(1-0{,}8)=0{,}04$ |
+
+::: {.notes}
+9-11 min · 2 minutter.
+Vi betragter data som faste og varierer koefficienterne. Størrelserne p
+i tabellen er udfaldssandsynligheder. Hypotesetestenes p-værdier
+introduceres senere.
+Likelihood er en funktion af beta med de observerede data sat ind.
+For y_i=1 bidrager p_i; for y_i=0 bidrager 1-p_i. Produktet gælder
+uafhængige observationer. Man maksimerer ofte logaritmen af L i praksis.
+Dette er princippet bag estimationen, ikke en algoritmeøvelse.
+Det er ikke sandsynligheden for, at beta er sand, vi maksimerer.
+:::
+
+## Hvad betyder en koefficient?
+
+Når et numerisk $x_j$ stiger med 1, og de øvrige variable holdes fast:
+
+$$\log(\mathrm{odds}_{x_j+1})-\log(\mathrm{odds}_{x_j})=\beta_j$$
+
+$$\mathrm{OR}=\frac{\mathrm{odds}_{x_j+1}}{\mathrm{odds}_{x_j}}=e^{\beta_j}$$
+
+| Størrelse | Fortolkning |
+|:--|:--|
+| $\beta_j$ | Ændring i log-odds pr. enhed $x_j$ |
+| $e^{\beta_j}$ | Faktor, som odds ganges med pr. enhed $x_j$ |
+| $e^{k\beta_j}$ | OR ved en ændring på $k$ enheder |
+| $e^{\beta_0}$ | **Odds** ved alle forklarende led lig nul, herunder referencekategorier |
+
+::: {.notes}
+11-13 min · 2 minutter.
+Den sidste række er baseline-odds, ikke en odds ratio. De øvrige
+eksponentierede koefficienter er OR for en bestemt sammenligning.
+OR over 1 betyder større odds for Y=1; OR under 1 betyder mindre odds.
+OR=1 er nulværdien for en sammenhæng, mens beta=0 er nulværdien på log-skalaen.
+Formlerne gælder denne additive model uden interaktioner. Ved interaktion
+kan OR for ét led afhænge af værdien af en anden variabel.
+:::
+
+## Alderen er centreret og måles i tiår
+
+I opgaven indgår alderen som:
+
+$$A=\frac{\text{moderens alder}-25}{10}$$
+
+| Moderens alder | Værdi af $A$ |
+|--:|--:|
+| 25 år | 0 |
+| 35 år | 1 |
+| 40 år | 1,5 |
+
+**Centrering:** aldersleddet er nul ved 25 år.  
+**Skalering:** én enhed i $A$ er 10 år, så $e^{\beta_A}$ er OR pr. 10 år.  
+Pr. ét år: $e^{\beta_A/10}$. Pr. fem år: $e^{\beta_A/2}$.
+
+::: {.notes}
+13-15 min · 2 minutter.
+Centreringen ændrer interceptets betydning; skaleringen ændrer
+koefficientens enhed. De ændrer ikke modellens tilpassede sandsynligheder.
+A er ikke en standardiseret z-score: vi dividerer med 10 år, ikke med SD.
+Når alderskoefficienten fortolkes, skal enheden 10 år altid med i svaret.
+Spørg kort: Hvor meget stiger A fra 25 til 40 år? Svar: 1,5.
+:::
+
+## Kategorier og »alt andet lige« {.compact}
+
+Med $E=$ antal feberepisoder og $A=(\text{alder}-25)/10$:
+
+$$\eta=\beta_0+\beta_A A+\beta_E E+\beta_2 I_2+\beta_3 I_3$$
+
+| Rygekategori | $I_2$ | $I_3$ | Sammenligning |
+|:--|--:|--:|:--|
+| 1: ingen rygning | 0 | 0 | Reference |
+| 2: 1-10 cigaretter/dag | 1 | 0 | $e^{\beta_2}$: OR i forhold til kategori 1 |
+| 3: 11+ cigaretter/dag | 0 | 1 | $e^{\beta_3}$: OR i forhold til kategori 1 |
+
+**Baseline:** 25 år, ingen feberepisoder og ingen rygning.
+
+Hver OR er **justeret for de øvrige variable i modellen**. Rygekategorierne sammenlignes altså ved samme alder og antal feberepisoder.
+
+::: {.notes}
+15-17 min · 2 minutter.
+En indikator er 1, hvis observationen tilhører den pågældende kategori,
+og ellers 0. For kategori 3 indgår beta3, men ikke beta2.
+Tre rygekategorier kræver to indikatorer ved denne referencekodning.
+Rygning er én forklarende variabel, selv om den giver to koefficienter.
+Alt andet lige henviser til variable i modellen og dokumenterer ikke
+automatisk en årsagssammenhæng. Fravær af interaktion betyder her,
+at de modellerede alders- og ryge-OR ikke varierer med hinanden.
+:::
+
+## Eksemplet bag modellen · lungetransplantation {.compact}
+
+En anden opgave følger **426 lungetransplanterede patienter**. Vi vil undersøge, om udfaldet hænger sammen med **donorens** rygning og alder.
+
+| Variabel | Betydning |
+|:--|:--|
+| Surv3y | **1 = patienten død inden for tre år**, 0 = ikke død inden for tre år |
+| SMOKE | Donor: aldrig-ryger eller ryger/tidligere ryger |
+| don_age_cat | Donorens alder: under 40, 40-55 eller 56+ år |
+
+**Spørgsmålet:** Hvordan varierer patientens sandsynlighed for død med donorens karakteristika?
+
+::: {.cue}
+Navnet »Surv3y« kan snyde: **det er død, der er kodet 1**.
+:::
+
+::: {.notes}
+17-19 min · 2 minutter.
+Dette er samme datasituation som i opgave 2. Donorens alder er ikke
+patientens alder. Tidsrummet er tre år; udfaldet er her et binært udfald,
+ikke tid til død. Tabellen forudsætter, at dette udfald er kendt.
+Kilden giver ingen nærmere oplysning om censurering. Hvis status ved tre år
+ikke kendes for alle, kræver det en særskilt vurdering af analysemetoden.
+Referenceprofilen i modellen bliver donor under 40 år, som aldrig har røget.
+Vi kan først sammenligne gruppernes rå risici og odds og derefter bruge
+regressionen til at sammenligne ved samme donoralder.
+:::
+
+## RR og OR sammenligner forskellige størrelser {.compact}
+
+| Gruppe | Udfald: $Y=1$ | Ikke-udfald: $Y=0$ |
+|:--|--:|--:|
+| Gruppe 1 | $a$ | $b$ |
+| Referencegruppe 0 | $c$ | $d$ |
+
+$$p_1=\frac{a}{a+b},\quad p_0=\frac{c}{c+d},\quad
+\mathrm{RR}=\frac{p_1}{p_0},\quad\mathrm{OR}=\frac{a/b}{c/d}$$
+
+**RR** sammenligner sandsynligheder. **OR** sammenligner odds.
+
+Ved en given OR og en referencesandsynlighed $p_0$:
+
+$$p_1=\frac{\mathrm{OR}\cdot p_0}{1-p_0+\mathrm{OR}\cdot p_0}$$
+
+**OR alene bestemmer derfor ikke sandsynligheden i gruppe 1.**
+
+::: {.notes}
+19-21 min · 2 minutter.
+Her beskriver a,b,c,d de fire celletal, ikke regressionskoefficienter.
+Gruppe 1 kan fx være donor, som er ryger/tidligere ryger.
+OR og RR ligger begge over 1, når p1>p0, men de er normalt ikke lige store.
+Ved sjældne udfald i begge grupper kan OR være en god tilnærmelse til RR.
+For OR=2 og p0=0,10 bliver p1=0,1818, mens p0=0,50 giver p1=0,6667.
+Samme OR er altså forbundet med forskellige ændringer i sandsynlighed.
+:::
+
+## Standardfejl og z-test
+
+**SE** beskriver usikkerheden på koefficientestimatet på log-odds-skalaen.
+
+For et forklarende led:
+
+$$H_0:\beta_j=0\quad\Longleftrightarrow\quad\mathrm{OR}_j=1$$
+
+$$z=\frac{\hat\beta_j}{\mathrm{SE}(\hat\beta_j)},\qquad
+\text{p-værdi}\approx2P(Z\geq|z|),\quad Z\sim N(0,1)$$
+
+Ved et tosidet 5 %-test: **forkast $H_0$, når $|z|>1{,}96$**.
+
+En lille p-værdi betyder, at en mindst lige så ekstrem teststørrelse er usandsynlig under $H_0$ og modelantagelserne.
+
+::: {.notes}
+21-23 min · 2 minutter.
+Vi skelner mellem p som en udfaldssandsynlighed og p-værdien fra et test.
+Testen bruger, at koefficientestimaterne under sædvanlige betingelser
+er tilnærmet normalfordelte i store stikprøver. SE beregnes ud fra den
+estimerede models information; vi bruger ikke SD/sqrt(n) direkte her.
+Jo fladere likelihood omkring estimatet, desto større usikkerhed typisk.
+En p-værdi er ikke sandsynligheden for, at H0 er sand, eller for at
+vores konklusion er forkert. Signifikansniveauet er en anden størrelse.
+I den sædvanlige binomial-logit-model anvendes z og ikke et t-test.
+:::
+
+## Et konfidensinterval på log-skalaen først
+
+Et tilnærmet 95 % konfidensinterval for koefficienten:
+
+$$[L;U]=\hat\beta_j\pm1{,}96\cdot\mathrm{SE}(\hat\beta_j)$$
+
+Eksponentiér derefter **begge grænser** for at få intervallet for OR:
+
+$$\widehat{\mathrm{OR}}=e^{\hat\beta_j},\qquad95\%\text{-KI for OR}=[e^L;e^U]$$
+
+| Skala | Nulværdi for en sammenhæng |
+|:--|:--|
+| Koefficient / log-OR | 0 |
+| Odds ratio | 1 |
+
+**OR-interval uden 1 ⇔ signifikant tosidet z-test på 5 %.**
+
+::: {.notes}
+23-25 min · 2 minutter.
+Det er hele intervallet på log-skalaen, vi omregner, ikke bare estimatet.
+SE må ikke eksponentieres og bruges som SE i et symmetrisk OR-interval.
+OR-intervallet vil typisk være asymmetrisk omkring punktestimatet.
+Ækvivalensen gælder, når både test og KI er baseret på samme normaltilnærmelse.
+1,96 kommer fra normaltilnærmelsen til estimatorens fordeling, ikke
+fra en antagelse om normalfordelte 0/1-udfald. Små datasæt og separation
+kan gøre denne tilnærmelse utilstrækkelig.
+Fortolk 95 % som dækningen ved gentagen sampling under modellens antagelser.
+:::
+
+## Prædiktion: fra profil til log-odds til sandsynlighed
+
+For fosterdødsmodellen:
+
+$$\hat\eta=\hat\beta_0+\hat\beta_A A+\hat\beta_E E+\hat\beta_2 I_2+\hat\beta_3 I_3$$
+
+1. Omregn alderen: $A=(\text{alder}-25)/10$.
+2. Indsæt antal feberepisoder og rygekategoriens indikatorer.
+3. Beregn den samlede log-odds $\hat\eta$.
+4. Omregn: $\displaystyle\hat p=\frac{e^{\hat\eta}}{1+e^{\hat\eta}}$.
+
+**25 år, ingen feber, ingen rygning:** $\hat\eta=\hat\beta_0$.  
+**40 år, ingen feber, ingen rygning:** $\hat\eta=\hat\beta_0+1{,}5\hat\beta_A$.
+
+::: {.notes}
+25-27 min · 2 minutter.
+Alle modellens angivne led anvendes, også når en koefficient ikke er
+statistisk signifikant. Vi opstiller ikke en ny model under beregningen.
+Sandsynligheden gælder den definerede profil under modellen; det er
+ikke en sikker forudsigelse af udfaldet for et bestemt individ.
+En OR kan først omsættes til en ændring i risiko, når vi også kender
+udgangspunktet. Modellen kan give dette udgangspunkt via intercept og profil.
+:::
+
+## Hvad skal være rimeligt for modellen? {.compact}
+
+| Forudsætning | Hvad skal vi overveje? |
+|:--|:--|
+| Udfaldet er korrekt defineret | Hvad er 1, hvilken periode gælder det, og kendes udfaldet? |
+| Observationerne er uafhængige | Gentagne målinger eller klynger kræver særlig håndtering |
+| Modellens form er passende | Numeriske led er lineære på **logit-skalaen** i den valgte model |
+| Tilstrækkelig information | Begge udfald skal være repræsenteret; perfekt adskillelse kan give problemer |
+
+**0/1-data er ikke normalfordelte.** Modellen har varians $p_i(1-p_i)$, som afhænger af sandsynligheden.
+
+::: {.notes}
+27-29 min · 2 minutter.
+Vi stiller ikke OLS-antagelser om normalfordelte fejl og konstant
+varians. Den binære fordeling bestemmer variansen ud fra p_i.
+Perfekt adskillelse, separation, er fx hvis en forklarende variabel
+uden undtagelser adskiller alle 0- og 1-udfald. En sædvanlig endelig
+maximum-likelihood-koefficient findes da ikke nødvendigvis.
+Det er ikke en praktisk diagnostiksession: målet er at forstå rammerne
+for de beregninger, opgaven beder om. Der kræves ikke R her.
+:::
+
+## Formlerne hænger sammen {.compact}
+
+| Spørgsmål | Beregning |
+|:--|:--|
+| Hvad er odds? | $\mathrm{odds}=p/(1-p)$ |
+| Hvad beregner modellen? | $\eta=\log(p/(1-p))=\beta_0+\sum_j\beta_j x_j$ |
+| Hvorfor eksponentierer vi en koefficient? | $\mathrm{OR}=e^{\beta_j}$ |
+| Hvordan tester vi en koefficient mod nul? | $z=\hat\beta_j/\mathrm{SE}(\hat\beta_j)$ |
+| Hvad er et tilnærmet 95 % KI for OR? | $\exp\{\hat\beta_j\pm1{,}96\,\mathrm{SE}(\hat\beta_j)\}$ |
+| Hvordan findes en sandsynlighed? | $p=e^\eta/(1+e^\eta)$ |
+
+**Nu: opgave 1 i ca. 8 min og opgave 2 i ca. 7 min.**  
+Skriv formel, indsættelse og en fortolkning med korrekt udfald og reference.
+
+::: {.notes}
+29-30 min · 1 minut.
+Summen løber over de forklarende led, inklusive indikatorer. Interceptet
+står særskilt. Ved estimation sættes hat på koefficienter og prædiktioner.
+SE er på koefficientens skala, ikke på OR-skalaen. Nullerne for beta
+og ettallet for OR beskriver den samme nulhypotese.
+De næste tre slides er opgaver. Stop før modelbesvarelserne, mens der arbejdes.
+:::
+
+## Opgave 1 · fosterdød {.opgave .compact}
+
+**Udfald:** 1 = fosterdød, 0 = ikke fosterdød. $A=(\text{alder}-25)/10$, $E=$ antal feberepisoder. Rygning: 1 = ingen, 2 = 1-10, 3 = 11+ cigaretter/dag. Modellen er additiv på logit-skalaen.
+
+| Led | Estimate | Std. Error |
+|:--|--:|--:|
+| Intercept | −5.0526 | 0.1758 |
+| $A$ | 0.7423 | 0.2149 |
+| $E$ | −0.0752 | 0.2048 |
+| Rygning 2 | 0.2063 | 0.2569 |
+| Rygning 3 | 0.4364 | 0.2569 |
+
+1. Angiv analysetype, skriv modellen, og beskriv baseline.
+2. Beregn z-værdi, OR og 95 % KI for alderskoefficienten. Fortolk enheden og konkludér.
+3. Beregn sandsynligheden for fosterdød for en **25-årig og en 40-årig**, begge uden feber og rygning.
+4. For rygning 3 er p = 0,089. Hvad kan vi konkludere ved et 5 %-niveau?
+
+::: {.notes}
+Arbejdstid: cirka 8 minutter. Brug 1,96 som kritisk værdi.
+Tallene er fra kildens opgave om fosterdød. De viste punktummer i
+tabellerne er decimaltegn som i modeloutputtet.
+Del 2 tester beta_A=0, ikke om den numeriske OR er nul.
+Del 4 kræver ikke en beregning mere, men en præcis formulering:
+H0 kan ikke forkastes; det er ikke dokumentation for fravær af sammenhæng.
+:::
+
+## Opgave 2 · rygende donorer {.opgave .compact}
+
+**426 patienter. Udfald: død inden for tre år.** Donors alder har kategorierne under 40, 40-55 og 56+ år. Den logistiske model har reference: **aldrig-ryger, under 40 år**.
+
+:::: {.columns}
+::: {.column}
+**Optælling uden aldersjustering**
+
+| Donor | Død | Ikke død |
+|:--|--:|--:|
+| Aldrig-ryger | 68 | 153 |
+| Ryger/tidligere ryger | 88 | 117 |
+:::
+::: {.column}
+**Logistisk model**
+
+| Led | Estimate | SE |
+|:--|--:|--:|
+| Intercept | −1.2848 | 0.2362 |
+| Ryger/tidligere ryger | 0.5751 | 0.2066 |
+| Alder 40-55 | 0.4440 | 0.2527 |
+| Alder 56+ | 0.9395 | 0.2891 |
+:::
+::::
+
+1. Beregn ujusteret **RR og OR** for død: ryger/tidligere ryger i forhold til aldrig-ryger.
+2. Beregn rygekoefficientens **justerede OR og 95 % KI**. Konkludér ved et 5 %-niveau.
+3. Hvad betyder »justeret« her? Hvad holdes fast, og hvilket udfald gælder OR?
+
+::: {.notes}
+Arbejdstid: cirka 7 minutter. Brug 1,96 som kritisk værdi.
+Optællinger og koefficienter er fra kildens donoropgave. Gruppernes
+størrelser er 221 og 205; de er ikke lige store.
+Der efterspørges ikke KI for den rå RR eller OR i denne forkortede opgave.
+KI for den justerede OR skal beregnes fra SE=0,2066. Det genberegnede
+interval afviger fra det tal, som står i kildens forklarende tekst.
+:::
+
+## Opgave 3 · bilirubin og behandling (valgfri) {.opgave .compact}
+
+**349 patienter** med leversygdom blev randomiseret til UDC eller placebo. $Y=1$ ved død eller levertransplantation inden for seks år. $R=1$: UDC, $R=0$: placebo. $B=$ bilirubin ved studiestart.
+
+$$X=\frac{\log B-\overline{\log B}}{s_{\log B}},\qquad
+\mathrm{logit}(p)=\beta_0+\beta_R R+\beta_X X$$
+
+| Led | Estimate | Std. Error |
+|:--|--:|--:|
+| Intercept | −1.3922 | 0.2088 |
+| UDC | −0.9054 | 0.2967 |
+| $X$ | 1.2632 | 0.1571 |
+
+1. Beskriv analysen og baseline. Hvad betyder $X=0$?
+2. Beregn behandlingens OR og 95 % KI. Angiv også den procentvise ændring i **odds**.
+3. Beregn OR og 95 % KI for $X$. Hvilken ændring i bilirubin beskriver denne OR?
+
+::: {.notes}
+Valgfri ekstraopgave, cirka 5-7 minutter ud over de 15 minutter til opgave 1 og 2.
+Koefficienter og oplysninger er fra kildens bilirubinopgave. Der var
+176 i UDC-gruppen og 173 i placebogruppen. Standardiseringen tager
+middelværdi og SD af log-bilirubin, ikke af rå bilirubin.
+Selv om X er logaritmeret, kan koefficienten fortolkes: pr. én SD
+højere log-bilirubin ved samme behandling. Rå enheder kræver kendskab
+til den benyttede SD og til udgangspunktet på den rå skala.
+:::
+
+## Modelbesvarelser · fælles diskussion {.svar}
+
+**Forklar fremgangsmåden, før vi sammenligner tallene:**
+
+1. Hvad er udfaldet, og hvad er referenceprofilen?
+2. Hvilken skala er estimatet på?
+3. Hvilken formel brugte I, og hvorfor?
+4. Hvad betyder resultatet i ord, og hvad er der justeret for?
+
+::: {.notes}
+Forslag: cirka 5 minutter til hver af de to hovedopgaver. Opgave 3
+gennemgås kun, hvis den har været i brug, og kræver ekstra tid.
+De fire svarslides til opgave 1 og 2 er støtte for samtalen og skal
+ikke genforelæses som en ny teoriblok. Lad en gruppe forklare en
+fortolkning, før modelbesvarelsens formulering gennemgås.
+:::
+
+## Model 1 · alder, OR og konfidensinterval {.svar .compact}
+
+**Multipel logistisk regression:**
+
+$$\hat\eta=-5{,}0526+0{,}7423A-0{,}0752E+0{,}2063I_2+0{,}4364I_3$$
+
+Baseline er **25 år, ingen feberepisoder og ingen rygning**.
+
+$$z_A=\frac{0{,}7423}{0{,}2149}=3{,}454,\qquad
+\widehat{\mathrm{OR}}_A=e^{0{,}7423}=2{,}101$$
+
+$$95\%\text{-KI}=\exp\{0{,}7423\pm1{,}96\cdot0{,}2149\}
+=[1{,}379;\,3{,}201]$$
+
+For **10 år højere alder** estimeres odds for fosterdød til at være **2,10 gange så store**, ved samme antal feberepisoder og rygekategori.
+
+**Signifikant:** $|z|>1{,}96$, og OR-intervallet indeholder ikke 1.
+
+::: {.notes}
+Fælles diskussion, opgave 1, første af to svarslides.
+Spørg efter den korrekte enhed, før tallet fortolkes. Det er pr. 10 år.
+2,10 gange så store odds svarer til cirka 110 % højere odds, ikke en
+stigning på 2,10 procentpoint eller nødvendigvis 110 % højere risiko.
+Normaltilnærmelsen giver tosidet p cirka 0,00055 ud fra de viste tal.
+:::
+
+## Model 1 · sandsynligheder og fortolkning {.svar .compact}
+
+**25 år, ingen feber eller rygning:**
+
+$$\hat\eta=-5{,}0526,\qquad
+\hat p=\frac{e^{-5{,}0526}}{1+e^{-5{,}0526}}=0{,}006352\approx0{,}64\%$$
+
+**40 år, ingen feber eller rygning:** $A=1{,}5$.
+
+$$\hat\eta=-5{,}0526+0{,}7423\cdot1{,}5=-3{,}93915$$
+
+$$\hat p=\frac{e^{-3{,}93915}}{1+e^{-3{,}93915}}=0{,}019093\approx1{,}91\%$$
+
+For **rygning 3**, p = 0,089: $H_0$ kan ikke forkastes på 5 %-niveauet. Det dokumenterer ikke, at sammenhængen er nul.
+
+::: {.cue}
+Diskutér: Er OR = 2,10 det samme som 2,10 gange så stor sandsynlighed?
+:::
+
+::: {.notes}
+Fælles diskussion, opgave 1, anden svarslide.
+
+**Svar på diskussionsspørgsmålet:**
+Nej. OR sammenligner odds, mens RR sammenligner sandsynligheder.
+Ved en referencesandsynlighed p0 er p1=OR*p0/(1-p0+OR*p0).
+Derfor afhænger ændringen i sandsynlighed også af udgangspunktet.
+
+I vores model er risikoen for den 25-årige cirka 0,6352 %. En 35-årig
+med samme øvrige værdier har risiko cirka 1,3252 %. Odds er 2,1008
+gange så store, mens risikoforholdet er cirka 2,0862. De er tæt på
+hinanden her, fordi begge udfaldssandsynligheder er små.
+
+De to profiler på sliden er derimod 15 år fra hinanden: deres OR er
+exp(1,5*0,7423)=3,0448, og deres risikoforhold er cirka 3,0058.
+Man skal altså både holde styr på skalaen og på ændringens enhed.
+
+**Øvrige noter:**
+For rygning 3 giver exp(0,4364)=1,547 og et tilnærmet 95 % KI
+[0,935; 2,560]. Intervallet omfatter 1. Det er usikker evidens for
+en sammenhæng, ikke et bevis for fravær af en sammenhæng.
+:::
+
+## Model 2 · ujusteret RR og OR {.svar .compact}
+
+Risikoen for død inden for tre år:
+
+$$\hat p_0=\frac{68}{68+153}=0{,}3077,\qquad
+\hat p_1=\frac{88}{88+117}=0{,}4293$$
+
+$$\widehat{\mathrm{RR}}=\frac{0{,}4293}{0{,}3077}=1{,}395$$
+
+$$\widehat{\mathrm{OR}}=\frac{88/117}{68/153}=1{,}692$$
+
+| Ujusteret sammenligning | Fortolkning |
+|:--|:--|
+| RR = 1,40 | Cirka **40 % højere risiko** for død ved ryger/tidligere ryger som donor |
+| OR = 1,69 | Cirka **69 % højere odds** for død ved ryger/tidligere ryger som donor |
+
+Begge sammenligner med aldrig-ryger som donor. **Donoralder er ikke holdt fast her.**
+
+::: {.notes}
+Fælles diskussion, opgave 2, første af to svarslides.
+Gruppernes rå risici er cirka 30,77 % og 42,93 %. Udfaldet er ikke
+sjældent, og OR og RR er derfor tydeligt forskellige.
+Det er samme optælling, der ligger bag de to estimater; forskellen
+skyldes her alene, at målene sammenligner forskellige størrelser.
+Beregn med uafrundede tal og afrund først til sidst.
+:::
+
+## Model 2 · justeret OR og konfidensinterval {.svar .compact}
+
+$$\widehat{\mathrm{OR}}_{\text{rygning}}=e^{0{,}5751}=1{,}777$$
+
+$$95\%\text{-KI}=\exp\{0{,}5751\pm1{,}96\cdot0{,}2066\}
+=[1{,}185;\,2{,}665]$$
+
+Ved **samme donoralderkategori** estimeres patientens odds for død inden for tre år til at være **1,78 gange så store**, hvis donor er ryger/tidligere ryger frem for aldrig-ryger.
+
+Intervallet indeholder ikke 1: sammenhængen er **signifikant på 5 %-niveauet**.
+
+Den rå OR var 1,69; den aldersjusterede OR er 1,78.
+
+::: {.cue}
+Diskutér: Hvorfor kan OR = 1,78 ikke oversættes til »78 % højere risiko«?
+:::
+
+::: {.notes}
+Fælles diskussion, opgave 2, anden svarslide.
+
+**Svar på diskussionsspørgsmålet:**
+En OR på 1,78 betyder, at odds ganges med 1,78. Sandsynligheden
+beregnes derefter som odds/(1+odds), så den procentvise ændring i
+risiko afhænger også af referencesandsynligheden. 78 % gælder odds.
+
+For donorer under 40 år giver modellen p0=logistisk(-1,2848)=0,2167
+for aldrig-rygere. Med ryger/tidligere ryger som donor bliver
+p1=logistisk(-1,2848+0,5751)=0,3297. Det svarer til RR cirka 1,52,
+altså 52 % højere risiko og cirka 11,3 procentpoint højere risiko.
+Det er forskellige størrelser, selv om de beskriver de samme to profiler.
+
+**Øvrige noter:**
+Justeringen gælder donorens alderskategori, ikke patientens alder.
+En forskel mellem en rå og en justeret OR kan ikke i sig selv bruges
+som bevis for confounding: OR er ikke-kollapsibelt, så betingede og
+marginale OR kan også afvige uden confounding. Det behøver ikke indgå
+i diskussionen, men undgå at kalde forskellen et bevis for en årsag.
+z=0,5751/0,2066=2,784; tosidet p cirka 0,0054.
+:::
+
+## Model 3 · bilirubin og behandling (valgfri) {.svar .compact}
+
+**Multipel logistisk regression. Baseline:** placebo og $X=0$, dvs. gennemsnitligt **log-bilirubin** på standardiseringsskalaen.
+
+| Sammenligning | OR | Tilnærmet 95 % KI |
+|:--|--:|:--|
+| UDC mod placebo, ved samme $X$ | $e^{-0{,}9054}=0{,}404$ | [0,226; 0,723] |
+| Én enhed højere $X$, ved samme behandling | $e^{1{,}2632}=3{,}537$ | [2,599; 4,812] |
+
+UDC er forbundet med **cirka 60 % lavere odds** for død eller levertransplantation inden for seks år: $100(1-0{,}404)\%=59{,}6\%$.
+
+En enhed højere $X$ betyder **én SD højere log-bilirubin**, med cirka 3,54 gange så store odds ved samme behandling.
+
+Begge intervaller udelukker 1. **$X$'s OR gælder ikke pr. ekstra µmol/L rå bilirubin.**
+
+::: {.notes}
+Ekstra diskussion, hvis opgave 3 er brugt.
+
+**Regnegang for intervallerne:**
+Behandling: exp(-0,9054 ± 1,96*0,2967) = [0,2261; 0,7233].
+X: exp(1,2632 ± 1,96*0,1571) = [2,5994; 4,8120].
+
+X=0 svarer til den gennemsnitlige log-værdi, ikke nødvendigvis den
+aritmetiske middelværdi af rå bilirubin. På rå skala svarer punktet
+til exp(gennemsnittet af log B), dvs. den geometriske middelværdi.
+En stigning på 1 i X betyder, at rå bilirubin ganges med exp(s_logB).
+Denne faktor kan ikke beregnes numerisk, fordi s_logB ikke er oplyst.
+Kildens bemærkning om, at en logaritmeret variabel ikke kan fortolkes,
+er ikke videreført. Enhederne skal blot forklares korrekt.
+Ved X=0 er modellens sandsynligheder cirka 19,91 % for placebo og
+9,13 % for UDC; dette er ikke direkte 60 % lavere risiko.
+:::
+
+## Bilag · output og størrelser, der mangler {.compact}
+
+| Kolonne | Betydning |
+|:--|:--|
+| Estimate | Estimeret koefficient $\hat\beta_j$; et hældningsled er log-OR |
+| Std. Error | Usikkerhed på koefficienten på samme skala |
+| z value | $z=\hat\beta_j/\mathrm{SE}(\hat\beta_j)$ |
+| Pr(>\|z\|) | Tosidet p-værdi fra normaltilnærmelsen |
+
+Ved manglende tal:
+
+$$\hat\beta_j=z\cdot\mathrm{SE},\qquad\mathrm{SE}=\frac{\hat\beta_j}{z}$$
+
+**Interceptets eksponentialfunktion giver baseline-odds.** Et eksponentieret hældningsled giver OR for den angivne ændring eller kategori.
+
+::: {.notes}
+Opslag; ikke et ekstra punkt i teoriblokkens 30 minutter.
+SE er positiv. Ved en koefficient forskellig fra nul har z samme
+fortegn som koefficienten. Ved z=0 kan man ikke finde SE ved at dividere 0 med 0.
+Tosidede p-værdier kan beregnes ud fra z, hvis man har adgang til
+normalfordelingens fordelingsfunktion, men tærsklen 1,96 er ofte nok
+til at besvare en eksamensopgave på 5 %-niveauet.
+:::
+
+## Bilag · KI for en sandsynlighed {.compact}
+
+Beregn først et interval for profilens samlede log-odds:
+
+$$[L_\eta;U_\eta]=\hat\eta\pm1{,}96\,\mathrm{SE}(\hat\eta)$$
+
+Omregn derefter grænserne:
+
+$$95\%\text{-KI for }p\approx
+\left[\frac{e^{L_\eta}}{1+e^{L_\eta}};\frac{e^{U_\eta}}{1+e^{U_\eta}}\right]$$
+
+For **baseline i opgave 1**: $\hat\eta=\hat\beta_0=-5{,}0526$ og $\mathrm{SE}(\hat\eta)=0{,}1758$. Det giver cirka **[0,451 %; 0,894 %]**.
+
+For en anden profil skal usikkerheden på **summen** af koefficientled beregnes med deres kovarianser.
+
+::: {.notes}
+Valgfrit opslag. Dette er et KI for modellens sandsynlighed ved en profil,
+ikke et interval for et individuelt 0/1-udfald.
+Baseline kræver kun interceptets SE, fordi alle øvrige led er nul.
+For en generel profil x, inklusive interceptets 1-tal, er den estimerede
+varians af eta lig x-transponeret gange kovariansmatricen for beta gange x.
+Derfor er de enkelte SE fra outputtabellen normalt ikke tilstrækkelige
+til at finde SE for en vilkårlig profil; man skal også bruge kovarianserne.
+Det kræver ikke nødvendigvis de oprindelige data, hvis den tilpassede
+model eller dens kovariansmatrix allerede foreligger.
+:::
+
+## Bilag · R som kontrol bagefter {.compact}
+
+Forudsætning: `dataset` indeholder `death` som numerisk 0/1 og de forklarende variable fra opgave 1.
+
+```r
+model <- glm(
+  death ~ I((mage - 25)/10) + episodes + factor(smoke),
+  data = dataset, family = binomial(link = "logit")
+)
+summary(model)
+predict(model,
+        newdata = data.frame(mage = 40, episodes = 0, smoke = 1),
+        type = "response")
+```
+
+- `I()` lader aldersudtrykket blive beregnet som almindelig aritmetik.
+- `factor(smoke)` behandler 1, 2 og 3 som kategorier.
+- `type = "response"` giver sandsynlighed; `type = "link"` giver log-odds.
+
+::: {.notes}
+Valgfrit bilag. Der køres ingen kode i teoriblokken eller opgaverne.
+Kodeblokken er en almindelig kodeblok og evalueres ikke ved rendering.
+Funktioner og argumenter er kontrolleret i den officielle R-dokumentation.
+smoke forudsættes kodet numerisk 1,2,3 med alle niveauer til stede og
+sædvanlige treatment-kontraster. death er allerede numerisk 0/1 og
+behøver ikke factor() omkring sig. Responsen modellerer dermed death=1.
+Vores intervaller beregnes med normaltilnærmelsen. confint() for en glm-model bruger
+som udgangspunkt profil-likelihood og kan derfor give andre grænser.
+Det er en forskel mellem metoder, ikke nødvendigvis en beregningsfejl.
+:::
+

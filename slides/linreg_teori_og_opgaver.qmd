@@ -1,6 +1,5 @@
 ---
 title: "Lineær regression"
-subtitle: "Teori på 30 minutter · opgaver og diskussion"
 lang: da
 format:
   revealjs:
@@ -45,33 +44,6 @@ format:
 
 ## Hvad skal vi kunne bagefter?
 
-<!--
-UNDERVISER
-Ny, selvstændig version med udgangspunkt i slides/linreg.qmd i
-KUBDatalab/R-PUFF-SEMS. Kildens blob-SHA:
-0fe9de372c10b3e4284a87ef8a0bda2d8d23b39c (hentet 4. december 2026).
-
-Forløb: 30 min teori (de første 16 indholdsslides), 15 min selvstændigt
-arbejde med opgave 1 og 2, derefter ca. 10 min fælles diskussion.
-Opgave 3 er valgfri og ligger ud over de 15 minutter.
-Titelsliden indgår ikke som et selvstændigt undervisningspunkt.
-Tidsangivelserne i talernoterne summerer til 30 min for teoridelen.
-
-Talernoter: tryk S i præsentationen. Hver opgave fylder én slide.
-Modelbesvarelser kommer efter alle opgaveslides. Bilag er opslag, som
-kan springes over i undervisningen. De korte mundtlige spørgsmål i
-teoridelen skal tage højst 10-20 sekunder hver.
-
-Der kræves ingen R-pakker, webR-udvidelse eller lokale billed-/CSS-filer.
-R-koden i bilaget vises som tekst og køres ikke under rendering.
-Render med: quarto render linreg_teori_og_opgaver.qmd
-
-Tallene i opgaverne er fra kilden. Opgaveformuleringerne er forkortet og
-bearbejdet. Beregninger benytter de viste, afrundede koefficienter.
-I opgave 1 er n/frihedsgrader ikke oplyst: 1,96 anvendes udtrykkeligt
-som normaltilnærmelse. I opgave 2 og 3 gives t-kritiske værdier.
-Alle test og intervaller er tosidede med 5 % signifikansniveau.
--->
 
 1. **Opstille og forklare modellen:** Hvad beskriver hvert led?
 2. **Læse en koefficient:** Hvilken forskel beskriver den, og i hvilken enhed?

@@ -1,6 +1,5 @@
 ---
 title: "Power og stikprøvestørrelse"
-subtitle: "Begreber, opgaver og diskussion på 30 minutter"
 lang: da
 format:
   revealjs:
@@ -43,47 +42,9 @@ format:
         </style>
 ---
 
-## Hvad skal vi kunne på 30 minutter?
+## Hvad skal vi kunne?
 
-<!--
-UNDERVISER
-Selvstændig, forkortet version med udgangspunkt i slides/power.qmd i
-KUBDatalab/R-PUFF-SEMS. Kildens blob-SHA:
-260e3dd43ebd471a7b187558f0a66076dd4693d4 (hentet 4. december 2026).
-https://github.com/KUBDatalab/R-PUFF-SEMS/blob/main/slides/power.qmd
 
-30 MINUTTER I ALT:
-0-16 min: teori, 8 indholdsslides.
-16-24 min: to opgaver, 4 min til hver, én slide pr. opgave.
-24-30 min: modelbesvarelser og diskussion, 3 min til hver opgave.
-Åbningen med titelsliden indgår i det første minut, ikke som ekstra tid.
-Svar på begge diskussionsspørgsmål står i noterne til svarslides.
-Det ene bilag er valgfrit opslag efter undervisningen og indgår ikke i tiden.
-Talernoter: tryk S. R-koden evalueres ikke ved rendering.
-
-AFGRÆNSNING
-Kerneforløbet bruger normalbaserede beregninger for middelværdier.
-Alle test er tosidede med alpha=0.05. SD behandles som kendt/fastlagt
-i beregningen. For den tosidede test er kvantilsummen en tilnærmelse,
-som ser bort fra den meget lille forkastelsessandsynlighed i den modsatte
-hale under det specificerede alternativ. Den er ikke en universel
-powerformel for alle test, andele eller regressionsmodeller.
-
-De givne afrundede konstanter bruges konsekvent: K80=2.80, K90=3.24.
-Det giver n=16 pr. gruppe, n_patient=9 med 100 kontroller, n_børn=22,
-delta=139.32 g ved n=100. Med flere kvantildecimaler bliver den sidste
-forskel 139.385 g; stikprøvestørrelsernes afrundinger er de samme.
-Der rundes op til hele personer, ikke automatisk op med en faktor 2.
-Antal pr. gruppe og antal i alt angives særskilt.
-
-Faglig kontrol: NIST, Sample sizes required, og officiel R-dokumentation.
-https://itl.nist.gov/div898/handbook/prc/section2/prc222.htm
-https://stat.ethz.ch/R-manual/R-patched/library/stats/html/Normal.html
-https://stat.ethz.ch/R-manual/R-patched/library/stats/html/power.t.test.html
-
-Ingen eksterne billeder, CSS-filer, R-pakker eller webR-udvidelse kræves.
-Render med: quarto render power_teori_og_opgaver.qmd
--->
 
 1. Forklare **type I-fejl, type II-fejl og power**.
 2. Vælge den **standardfejl**, der passer til undersøgelsens design.

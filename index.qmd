@@ -8,7 +8,7 @@ format: html
 - [Konfidensintervaller og hypotesetests](slides/hypotesetests.qmd){target="_blank"} [(pdf)](downloads/hypotesetests.pdf){target="_blank"}
 - [Kategoriske data](slides/kategoriske.qmd){target="_blank"} [(pdf)](downloads/kategoriske.pdf){target="_blank"}
 - [Lineær regression](slides/linreg.qmd){target="_blank"} [(pdf)](downloads/linreg.pdf){target="_blank"}
-- [Lineær regression](slides/linreg_teori_og_opgaver.qmd){target="_blank"} [(pdf)](downloads/linreg_teori_og_opgaver.pdf){target="_blank"}
+- [Lineær regression - ny](slides/linreg_teori_og_opgaver.qmd){target="_blank"} [(pdf)](downloads/linreg_teori_og_opgaver.pdf){target="_blank"}
 - [Logistisk regression](slides/logistisk.qmd){target="_blank"} [(pdf)](downloads/logistisk.pdf){target="_blank"}
 - [Logistisk regression - ny](slides/logistisk_teori_og_opgaver.qmd){target="_blank"} [(pdf)](downloads/logistisk_teori_og_opgaver.pdf){target="_blank"}
 - [Power beregninger](slides/power.qmd){target="_blank"} [(pdf)](downloads/power.pdf){target="_blank"}

@@ -11,7 +11,7 @@
     "href": "slides/logistisk_teori_og_opgaver.html#hvad-skal-vi-kunne-bagefter",
     "title": "Logistisk regression",
     "section": "Hvad skal vi kunne bagefter?",
-    "text": "Hvad skal vi kunne bagefter?\n\n\nForklare skalaerne: sandsynlighed, odds og log-odds.\nLæse modellen: hvad beskriver hvert led og hver koefficient?\nVurdere en sammenhæng: beregne OR, teststørrelse og konfidensinterval.\nForudsige en sandsynlighed: indsætte en persons oplysninger i modellen.\n\n\n30 min teori → 15 min opgaver → fælles diskussion.\n\n\n0-1 min · 1 minut. Opgaverne kræver formler, lommeregner og fortolkning. De kræver ikke R. Brug opgave 1 og 2 i de 15 minutter; opgave 3 er valgfri ekstra træning. Vi bygger videre på lineær regression, men responsen er nu binær, og koefficienterne skal fortolkes på en anden skala."
+    "text": "Hvad skal vi kunne bagefter?\n\nForklare skalaerne: sandsynlighed, odds og log-odds.\nLæse modellen: hvad beskriver hvert led og hver koefficient?\nVurdere en sammenhæng: beregne OR, teststørrelse og konfidensinterval.\nForudsige en sandsynlighed: indsætte en persons oplysninger i modellen.\n\n\n30 min teori → 15 min opgaver → fælles diskussion.\n\n\n0-1 min · 1 minut. Opgaverne kræver formler, lommeregner og fortolkning. De kræver ikke R. Brug opgave 1 og 2 i de 15 minutter; opgave 3 er valgfri ekstra træning. Vi bygger videre på lineær regression, men responsen er nu binær, og koefficienterne skal fortolkes på en anden skala."
   },
   {
     "objectID": "slides/logistisk_teori_og_opgaver.html#hvilket-spørgsmål-besvarer-logistisk-regression",
@@ -504,11 +504,11 @@
     "text": "Øvelse 1\n\n\nHer skriver vi hvad der skal stå til venstre\n\n\nPlease enable JavaScript to experience the dynamic code cell content on this page."
   },
   {
-    "objectID": "slides/power_teori_og_opgaver.html#hvad-skal-vi-kunne-på-30-minutter",
-    "href": "slides/power_teori_og_opgaver.html#hvad-skal-vi-kunne-på-30-minutter",
+    "objectID": "slides/power_teori_og_opgaver.html#hvad-skal-vi-kunne",
+    "href": "slides/power_teori_og_opgaver.html#hvad-skal-vi-kunne",
     "title": "Power og stikprøvestørrelse",
-    "section": "Hvad skal vi kunne på 30 minutter?",
-    "text": "Hvad skal vi kunne på 30 minutter?\n\n\nForklare type I-fejl, type II-fejl og power.\nVælge den standardfejl, der passer til undersøgelsens design.\nBeregne stikprøvestørrelse eller den forskel, vi dimensionerer studiet til.\n\n\n16 min teori → 8 min opgaver → 6 min gennemgang og diskussion.\n\n\n0-1 min · 1 minut. Tiden gælder hele forløbet. Begynd ikke på en ekstra R-gennemgang. De studerende skal bruge lommeregner, formlerne og de givne konstanter. Vi arbejder med to af kildens eksamensopgaver og deres delspørgsmål. Der er ikke en tredje hovedopgave i dette korte forløb."
+    "section": "Hvad skal vi kunne?",
+    "text": "Hvad skal vi kunne?\n\nForklare type I-fejl, type II-fejl og power.\nVælge den standardfejl, der passer til undersøgelsens design.\nBeregne stikprøvestørrelse eller den forskel, vi dimensionerer studiet til.\n\n\n16 min teori → 8 min opgaver → 6 min gennemgang og diskussion.\n\n\n0-1 min · 1 minut. Tiden gælder hele forløbet. Begynd ikke på en ekstra R-gennemgang. De studerende skal bruge lommeregner, formlerne og de givne konstanter. Vi arbejder med to af kildens eksamensopgaver og deres delspørgsmål. Der er ikke en tredje hovedopgave i dette korte forløb."
   },
   {
     "objectID": "slides/power_teori_og_opgaver.html#type-i-fejl-type-ii-fejl-og-power",
@@ -595,11 +595,11 @@
     "text": "Bilag · R som kontrol bagefter\nSamme afrundede konstanter og samme normalbaserede regnestykker:\nK80 &lt;- 1.96 + 0.84\nK90 &lt;- 1.96 + 1.28\nceiling(2 * K80^2)                  # 16 pr. gruppe\nceiling(1 / (1 / K80^2 - 1 / 100))  # 9 patienter\nceiling((K90 * 430 / 300)^2)         # 22 børn\nK90 * 430 / 100^0.5                 # 139.32 gram\nceiling() runder op til det nærmeste hele tal. Koden viser, hvordan de fire svar kan kontrolleres efter opgaverne.\n\nValgfrit opslag efter undervisningen; det indgår ikke i de 30 minutter. Der køres ingen R-kode under rendering. Alle viste funktioner er fra base R. Normal-kvantilerne kan hentes med qnorm(0.975), qnorm(0.8) og qnorm(0.9). Disse er kontrolleret i den officielle R-dokumentation. Flere decimaler giver små ændringer før afrunding, men de samme tre hele stikprøvestørrelser. power.t.test() bygger på t-testen og giver derfor ikke nødvendigvis samme svar som disse normalbaserede beregninger ved små stikprøver. Den er ikke brugt til at kontrollere en anden beregningsmodels resultat."
   },
   {
-    "objectID": "slides/survival_teori_og_opgaver.html#hvad-skal-vi-kunne-på-30-minutter",
-    "href": "slides/survival_teori_og_opgaver.html#hvad-skal-vi-kunne-på-30-minutter",
+    "objectID": "slides/survival_teori_og_opgaver.html#hvad-skal-vi-kunne",
+    "href": "slides/survival_teori_og_opgaver.html#hvad-skal-vi-kunne",
     "title": "Overlevelsesanalyse",
-    "section": "Hvad skal vi kunne på 30 minutter?",
-    "text": "Hvad skal vi kunne på 30 minutter?\n\n\nBeskrive hændelse, starttid og censurering.\nAflæse og forklare Kaplan–Meier-kurver.\nFortolke log-rank-test og Cox-regressionens HR.\nGenkende en central fejlkilde: immortal time bias.\n\n\n16 min teori → 8 min opgaver → 6 min gennemgang og diskussion.\n\n\n0-1 min · 1 minut. Tiden gælder hele forløbet. Gå direkte videre fra opgaverne til de to modelbesvarelser; der er ikke en ekstra opsamlingsblok bagefter. De studerende skal bruge lommeregner, men ingen R. Regnearbejdet er begrænset til én HR og ét tilhørende konfidensinterval."
+    "section": "Hvad skal vi kunne?",
+    "text": "Hvad skal vi kunne?\n\nBeskrive hændelse, starttid og censurering.\nAflæse og forklare Kaplan–Meier-kurver.\nFortolke log-rank-test og Cox-regressionens HR.\nGenkende en central fejlkilde: immortal time bias.\n\n\n16 min teori → 8 min opgaver → 6 min gennemgang og diskussion.\n\n\n0-1 min · 1 minut. Tiden gælder hele forløbet. Gå direkte videre fra opgaverne til de to modelbesvarelser; der er ikke en ekstra opsamlingsblok bagefter. De studerende skal bruge lommeregner, men ingen R. Regnearbejdet er begrænset til én HR og ét tilhørende konfidensinterval."
   },
   {
     "objectID": "slides/survival_teori_og_opgaver.html#hændelse-starttid-og-data-to-eksempler",
@@ -1040,7 +1040,7 @@
     "href": "slides/linreg_teori_og_opgaver.html#hvad-skal-vi-kunne-bagefter",
     "title": "Lineær regression",
     "section": "Hvad skal vi kunne bagefter?",
-    "text": "Hvad skal vi kunne bagefter?\n\n\nOpstille og forklare modellen: Hvad beskriver hvert led?\nLæse en koefficient: Hvilken forskel beskriver den, og i hvilken enhed?\nVurdere usikkerheden: Beregne teststørrelse og konfidensinterval.\nForudsige en middelværdi: Indsætte de relevante værdier i modellen.\n\n\n30 min teori → 15 min opgaver → fælles diskussion.\n\n\n0-1 min · 1 minut. Opgaverne kræver formler, lommeregner og fortolkning. De kræver ikke R. R kan bruges til kontrol bagefter. Brug opgave 1 og 2 i de 15 minutter; opgave 3 er til hurtige grupper eller en senere repetition. Dette slidesæt handler om lineær regression. RR og chi-i-anden i feedbacken er eksempler på et ønske om mere teori; de er ikke nye emner her."
+    "text": "Hvad skal vi kunne bagefter?\n\nOpstille og forklare modellen: Hvad beskriver hvert led?\nLæse en koefficient: Hvilken forskel beskriver den, og i hvilken enhed?\nVurdere usikkerheden: Beregne teststørrelse og konfidensinterval.\nForudsige en middelværdi: Indsætte de relevante værdier i modellen.\n\n\n30 min teori → 15 min opgaver → fælles diskussion.\n\n\n0-1 min · 1 minut. Opgaverne kræver formler, lommeregner og fortolkning. De kræver ikke R. R kan bruges til kontrol bagefter. Brug opgave 1 og 2 i de 15 minutter; opgave 3 er til hurtige grupper eller en senere repetition. Dette slidesæt handler om lineær regression. RR og chi-i-anden i feedbacken er eksempler på et ønske om mere teori; de er ikke nye emner her."
   },
   {
     "objectID": "slides/linreg_teori_og_opgaver.html#hvilket-spørgsmål-besvarer-regression",

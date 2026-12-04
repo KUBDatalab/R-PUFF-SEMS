@@ -1245,61 +1245,13 @@ background: #f7f2eb; margin-top: .65em; }
 
 <section id="title-slide" class="quarto-title-block center">
   <h1 class="title">Overlevelsesanalyse</h1>
-  <p class="subtitle">Begreber, opgaver og diskussion på 30 minutter</p>
 
 <div class="quarto-title-authors">
 </div>
 
 </section>
-<section id="hvad-skal-vi-kunne-på-30-minutter" class="slide level2">
-<h2>Hvad skal vi kunne på 30 minutter?</h2>
-<!--
-UNDERVISER
-Selvstændig, forkortet version med udgangspunkt i slides/survival.qmd i
-KUBDatalab/R-PUFF-SEMS. Kildens blob-SHA:
-b0adae4a5b9292e361138f9f764223d6c3a5f906 (hentet 4. december 2026).
-https://github.com/KUBDatalab/R-PUFF-SEMS/blob/main/slides/survival.qmd
-
-30 MINUTTER I ALT:
-0-16 min: teori, 9 indholdsslides.
-16-24 min: to opgaver, 4 min til hver, én slide pr. opgave.
-24-30 min: modelbesvarelser og diskussion, 3 min til hver opgave.
-Åbningen med titelsliden indgår i det første minut, ikke som ekstra tid.
-Talernoter: tryk S. Svar på begge diskussionsspørgsmål står ved svarslides.
-De to bilag er opslag efter undervisningen og indgår ikke i tiden.
-
-DATA OG BEREGNINGER
-Lung-kurverne er genberegnet fra NCCTG-data: 228 patienter, 165 dødsfald.
-Datasættet ligger i survival-pakkens cancer.rda og er dokumenteret som lung.
-CSV-kopi: https://github.com/vincentarelbundock/Rdatasets/blob/master/csv/survival/cancer.csv
-Der er 138 mænd med 112 dødsfald og 90 kvinder med 53 dødsfald.
-KM-kurverne er beregnet som produkt af (1-d_j/n_j), med log-transformerede
-punktvise 95 % KI baseret på Greenwood-variansen. Censur vises med +.
-Medianer: 270 og 426 dage. S(365): 0.3360878 og 0.5264630.
-Cox-resultatet er kontrolleret med Efron-håndtering af ties.
-Opgavens HR/KI bruger de viste afrundede koefficienter: -0.5310, SE=0.1672.
-Transplantationsopgavens tabel og estimater er fra kilden.
-
-FAGLIGE PRÆCISERINGER
-Hazard er en øjeblikkelig rate, ikke en sandsynlighed. HR=0.20 ville
-betyde 80 %, ikke 20 %, lavere hazard. PH antager et konstant forhold
-mellem hazards, ikke en konstant baseline-hazard. Log-rank er et test
-uden et HR-estimat. En stor p-værdi beviser ikke, at kurverne er identiske.
-Transplantationsstatus må ikke bruge fremtidig information som baseline.
-Konkurrerende hændelser er ikke automatisk harmløs højrecensurering.
-
-Faglig kontrol: officiel survival-dokumentation og pakkens timedep-vignette.
-https://stat.ethz.ch/R-manual/R-patched/library/survival/html/lung.html
-https://stat.ethz.ch/R-manual/R-patched/library/survival/html/Surv.html
-https://stat.ethz.ch/R-manual/R-patched/library/survival/html/survfit.html
-https://stat.ethz.ch/R-manual/R-patched/library/survival/html/survdiff.html
-https://stat.ethz.ch/R-manual/R-patched/library/survival/html/coxph.html
-https://stat.ethz.ch/R-manual/R-patched/library/survival/doc/timedep.pdf
-
-Ingen eksterne billeder, CSS-filer, R-pakker eller webR-udvidelse kræves
-ved rendering. R-koden i bilaget vises som tekst og evalueres ikke.
-Render med: quarto render survival_teori_og_opgaver.qmd
--->
+<section id="hvad-skal-vi-kunne" class="slide level2">
+<h2>Hvad skal vi kunne?</h2>
 <ol type="1">
 <li>Beskrive <strong>hændelse, starttid og censurering</strong>.</li>
 <li>Aflæse og forklare <strong>Kaplan–Meier-kurver</strong>.</li>

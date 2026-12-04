@@ -4310,5 +4310,12 @@
     "title": "Overlevelsesanalyse",
     "section": "Bilag · R som kontrol bagefter",
     "text": "Bilag · R som kontrol bagefter\nFor kildens lungekræftdata:\nlibrary(survival)\nkm &lt;- survfit(Surv(time, status == 2) ~ factor(sex), data = lung)\nplot(km, mark.time = TRUE, conf.int = TRUE, col = c(4, 2))\nsurvdiff(Surv(time, status == 2) ~ factor(sex), data = lung)\nfit &lt;- coxph(Surv(time, status == 2) ~ factor(sex), data = lung)\nsummary(fit)\n\nstatus == 2 angiver død; censorerede har status == 1.\nsurvfit() estimerer kurver; survdiff() laver her log-rank-testen.\ncoxph() estimerer Cox-modellen. Mænd er reference i denne kodning.\n\n\nValgfrit opslag efter undervisningen; det indgår ikke i de 30 minutter. Der køres ingen R-kode under rendering. Funktioner og argumenter er kontrolleret i den officielle survival-dokumentation. lung-datasættet er tilgængeligt fra survival-pakken og dokumenteres også under data(cancer, package=“survival”). I plot-koden følger kurverne rækkefølgen sex=1 og sex=2; col=4 er blå, col=2 er rød med standardpaletten. Den indlejrede opgavefigur har sin egen synlige signaturforklaring, farvevalg og risikotabel. Den almindelige Cox-kode her er til baseline-køn og løser ikke transplantationsopgavens tidsafhængige kodning."
+  },
+  {
+    "objectID": "slides/survival_teori_og_opgaver.html#hvad-skal-vi-kunne",
+    "href": "slides/survival_teori_og_opgaver.html#hvad-skal-vi-kunne",
+    "title": "Overlevelsesanalyse",
+    "section": "Hvad skal vi kunne?",
+    "text": "Hvad skal vi kunne?\n\nBeskrive hændelse, starttid og censurering.\nAflæse og forklare Kaplan–Meier-kurver.\nFortolke log-rank-test og Cox-regressionens HR.\nGenkende en central fejlkilde: immortal time bias.\n\n\n16 min teori → 8 min opgaver → 6 min gennemgang og diskussion.\n\n\n0-1 min · 1 minut. Tiden gælder hele forløbet. Gå direkte videre fra opgaverne til de to modelbesvarelser; der er ikke en ekstra opsamlingsblok bagefter. De studerende skal bruge lommeregner, men ingen R. Regnearbejdet er begrænset til én HR og ét tilhørende konfidensinterval."
   }
 ]
